@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -30,7 +30,6 @@ interface Certificate {
 
 export default function CertsPage() {
   const [certs, setCerts] = useState<Certificate[]>([]);
-  const [filteredCerts, setFilteredCerts] = useState<Certificate[]>([]);
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
@@ -38,42 +37,49 @@ export default function CertsPage() {
   const [copiedText, setCopiedText] = useState<boolean>(false);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const fetchCerts = async () => {
+      try {
+        const res = await fetch('/api/certs');
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Fehler beim Laden der Zertifikate.');
+        }
+        if (!cancelled) {
+          setCerts(data.certs || []);
+        }
+      } catch (err: any) {
+        if (!cancelled) {
+          setError(err.message || 'Ein unbekannter Fehler ist aufgetreten.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchCerts();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
+  const filteredCerts = useMemo(() => {
     if (!searchQuery.trim()) {
-      setFilteredCerts(certs);
-      return;
+      return certs;
     }
 
     const query = searchQuery.toLowerCase();
-    const filtered = certs.filter((cert) => {
+    return certs.filter((cert) => {
       const name = (cert.issuerName?.[0] || '').toLowerCase();
       const code = (cert.issuerCode?.[0] || '').toLowerCase();
       const id = (cert.id?.[0] || '').toLowerCase();
       return name.includes(query) || code.includes(query) || id.includes(query);
     });
-    setFilteredCerts(filtered);
   }, [searchQuery, certs]);
-
-  const fetchCerts = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/certs');
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Fehler beim Laden der Zertifikate.');
-      }
-      setCerts(data.certs || []);
-      setFilteredCerts(data.certs || []);
-    } catch (err: any) {
-      setError(err.message || 'Ein unbekannter Fehler ist aufgetreten.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const formatPem = (pubKeyStr: string | undefined) => {
     if (!pubKeyStr) return '';
