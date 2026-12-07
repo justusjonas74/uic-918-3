@@ -1,9 +1,15 @@
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import type { ParsedUIC918Barcode, TicketDataContainer } from '../../src/barcode-data.js';
 import {
   ensureDerSignature,
+  extractPublicKey,
+  getHashAlgorithm,
   mapSignatureAlgorithm,
   TicketSignatureVerficationStatus,
+  verifySignature,
   verifyTicket
 } from '../../src/check_signature.js';
 
@@ -114,6 +120,12 @@ describe('check_signature.js', () => {
       expect(ensureDerSignature(derSig)).toBe(derSig);
     });
 
+    test('should trim trailing zero padding from DER-encoded signatures', () => {
+      const derSig = '302c02146b646f806c2cbc1f16977166e626c3a251c30b5602144917f4e606dfa8150eb2fa4c174378972623e474';
+      const paddedSig = `${derSig}00000000`;
+      expect(ensureDerSignature(paddedSig)).toBe(derSig);
+    });
+
     test('should convert raw signatures to DER format', () => {
       // 64-byte raw signature (128 hex chars)
       const rawSig =
@@ -130,6 +142,62 @@ describe('check_signature.js', () => {
       const resultHex = ensureDerSignature(rawSig);
       // Result should start with 30 (sequence) followed by length, and then r integer 02 21 (length 33) 00 85...
       expect(resultHex.substring(4, 10)).toBe('022100');
+    });
+  });
+
+  describe('getHashAlgorithm()', () => {
+    test('should map Java-style signature algorithms to Node crypto digest names', () => {
+      expect(getHashAlgorithm('SHA1withDSA')).toBe('sha1');
+      expect(getHashAlgorithm('SHA224withDSA')).toBe('sha224');
+      expect(getHashAlgorithm('SHA256withDSA')).toBe('sha256');
+      expect(getHashAlgorithm('SHA256withECDSA')).toBe('sha256');
+      expect(getHashAlgorithm('SHA384withECDSA')).toBe('sha384');
+      expect(getHashAlgorithm('SHA512withRSA')).toBe('sha512');
+    });
+  });
+
+  describe('verifySignature() & extractPublicKey()', () => {
+    test('should verify ECDSA SHA-256 signatures via SPKI public key', () => {
+      const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+      const spkiPem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+      const spkiBase64 = spkiPem
+        .replace(/-----BEGIN PUBLIC KEY-----/, '')
+        .replace(/-----END PUBLIC KEY-----/, '')
+        .replace(/\s+/g, '');
+
+      const extractedKey = extractPublicKey(spkiBase64);
+      const payload = Buffer.from('uic-918-3-ecdsa-test-payload');
+      const sig = sign('sha256', payload, privateKey);
+
+      expect(verifySignature(extractedKey, sig, payload, 'sha256')).toBe(true);
+      expect(verifySignature(extractedKey, sig, Buffer.from('tampered'), 'sha256')).toBe(false);
+    });
+
+    test('should verify RSA SHA-256 signatures via SPKI public key', () => {
+      const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+      const spkiPem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+      const spkiBase64 = spkiPem
+        .replace(/-----BEGIN PUBLIC KEY-----/, '')
+        .replace(/-----END PUBLIC KEY-----/, '')
+        .replace(/\s+/g, '');
+
+      const extractedKey = extractPublicKey(spkiBase64);
+      const payload = Buffer.from('uic-918-3-rsa-test-payload');
+      const sig = sign('sha256', payload, privateKey);
+
+      expect(verifySignature(extractedKey, sig, payload, 'sha256')).toBe(true);
+      expect(verifySignature(extractedKey, sig, Buffer.from('tampered'), 'sha256')).toBe(false);
+    });
+
+    test('should extract public key from an X.509 certificate PEM body', () => {
+      const certPem = readFileSync(join(__dirname, 'certs/108000007.pem'), 'utf8');
+      const certBase64 = certPem
+        .replace(/-----BEGIN CERTIFICATE-----/, '')
+        .replace(/-----END CERTIFICATE-----/, '')
+        .replace(/\s+/g, '');
+
+      const extractedKey = extractPublicKey(certBase64);
+      expect(extractedKey.asymmetricKeyType).toBe('dsa');
     });
   });
 });
