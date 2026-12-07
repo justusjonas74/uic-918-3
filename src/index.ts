@@ -1,15 +1,15 @@
+import interpretBarcode, { type ParsedUIC918Barcode } from './barcode-data.js';
 import { ZXing } from './barcode-reader.js';
-import interpretBarcode, { ParsedUIC918Barcode } from './barcode-data.js';
 import { loadFileOrBuffer } from './checkInput.js';
 
 type ReadBarcodeOptions = {
   verifySignature?: boolean;
 };
 
-export const readBarcode = async function (
+export const readBarcode = async (
   input: string | Buffer,
   options?: ReadBarcodeOptions
-): Promise<ParsedUIC918Barcode> {
+): Promise<ParsedUIC918Barcode> => {
   const defaults = {
     verifySignature: false
   };
@@ -21,9 +21,8 @@ export const readBarcode = async function (
   return ticket;
 };
 
-export { default as interpretBarcode } from './barcode-data.js';
-export { parseUFLEX } from './uflex.js';
 export { addCertificate, listCertificates, showCertificate } from './add_certificate.js';
-export type { UFLEXTicket } from './types/UFLEXTicket.js';
 export type { ParsedUIC918Barcode } from './barcode-data.js';
-
+export { default as interpretBarcode } from './barcode-data.js';
+export type { UFLEXTicket } from './types/UFLEXTicket.js';
+export { parseUFLEX } from './uflex.js';

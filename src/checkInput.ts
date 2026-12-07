@@ -1,4 +1,4 @@
-import { PathLike, promises } from 'fs';
+import { type PathLike, promises } from 'fs';
 import { isAbsolute, join } from 'path';
 
 const { readFile } = promises;

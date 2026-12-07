@@ -1,5 +1,6 @@
-import { TicketContainerType } from '../TicketContainer.js';
 import { INT, STRING } from '../block-types.js';
+import type { TicketContainerType } from '../TicketContainer.js';
+
 const TC_1180AI_01: TicketContainerType = {
   name: '1180AI',
   version: '01',

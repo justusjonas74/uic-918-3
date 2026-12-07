@@ -1,8 +1,9 @@
-import { existsSync, unlinkSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, unlinkSync } from 'fs';
 import { join } from 'path';
-import { describe, test, beforeAll, afterAll, expect } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import { updateLocalCerts } from '../../src/postinstall/updateLocalCerts.js';
+
 const filePath = join(__dirname, '../../tmp-update-local-certs.json');
 
 describe('updateLocalCerts', () => {

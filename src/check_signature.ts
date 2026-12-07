@@ -1,15 +1,14 @@
 import rs from 'jsrsasign';
-
-import { Key, getCertByID } from './get_certs.js';
-import { BarcodeHeader, ParsedUIC918Barcode } from './barcode-data.js';
+import type { BarcodeHeader, ParsedUIC918Barcode } from './barcode-data.js';
+import { getCertByID, type Key } from './get_certs.js';
 
 export function mapSignatureAlgorithm(alg: string): string {
   if (!alg) {
     return 'SHA1withDSA';
   }
-  
+
   const normalized = alg.toLowerCase().replace(/\s+/g, '');
-  
+
   if (normalized.includes('ecdsa')) {
     if (normalized.includes('sha256')) return 'SHA256withECDSA';
     if (normalized.includes('sha384')) return 'SHA384withECDSA';
@@ -18,7 +17,7 @@ export function mapSignatureAlgorithm(alg: string): string {
     if (normalized.includes('sha1')) return 'SHA1withECDSA';
     return 'SHA256withECDSA';
   }
-  
+
   if (normalized.includes('rsa')) {
     if (normalized.includes('sha256')) return 'SHA256withRSA';
     if (normalized.includes('sha384')) return 'SHA384withRSA';
@@ -37,7 +36,7 @@ export function mapSignatureAlgorithm(alg: string): string {
   if (normalized.includes('sha1') || normalized.includes('dsa')) {
     return 'SHA1withDSA';
   }
-  
+
   return 'SHA1withDSA';
 }
 
@@ -46,7 +45,7 @@ export function ensureDerSignature(sigHex: string): string {
   if (sigHex.startsWith('30')) {
     return sigHex;
   }
-  
+
   const rawSig = Buffer.from(sigHex, 'hex');
   const halfLen = rawSig.length / 2;
   const r = rawSig.subarray(0, halfLen);
@@ -61,21 +60,14 @@ export function ensureDerSignature(sigHex: string): string {
     if (val[0] >= 0x80) {
       val = Buffer.concat([Buffer.from([0x00]), val]);
     }
-    return Buffer.concat([
-      Buffer.from([0x02, val.length]),
-      val
-    ]);
+    return Buffer.concat([Buffer.from([0x02, val.length]), val]);
   }
 
   const rDer = encodeInteger(r);
   const sDer = encodeInteger(s);
 
-  const derBuffer = Buffer.concat([
-    Buffer.from([0x30, rDer.length + sDer.length]),
-    rDer,
-    sDer
-  ]);
-  
+  const derBuffer = Buffer.concat([Buffer.from([0x30, rDer.length + sDer.length]), rDer, sDer]);
+
   return derBuffer.toString('hex');
 }
 
@@ -104,7 +96,7 @@ export enum TicketSignatureVerficationStatus {
   NOPUBLICKEY = 'Public Key not found'
 }
 
-export const verifyTicket = async function (ticket: ParsedUIC918Barcode): Promise<TicketSignatureVerficationStatus> {
+export const verifyTicket = async (ticket: ParsedUIC918Barcode): Promise<TicketSignatureVerficationStatus> => {
   const cert = await getCertByHeader(ticket.header);
   if (!cert) {
     console.log("No certificate found. Signature couldn't been proofed.");
@@ -113,10 +105,11 @@ export const verifyTicket = async function (ticket: ParsedUIC918Barcode): Promis
 
   const modifiedCert = '-----BEGIN CERTIFICATE-----\n' + cert.publicKey + '\n-----END CERTIFICATE-----\n';
   const publicKey = rs.KEYUTIL.getKey(modifiedCert);
-  
-  const alg = (cert.signatureAlgorithm && cert.signatureAlgorithm.length > 0)
-    ? mapSignatureAlgorithm(cert.signatureAlgorithm[0])
-    : 'SHA1withDSA';
+
+  const alg =
+    cert.signatureAlgorithm && cert.signatureAlgorithm.length > 0
+      ? mapSignatureAlgorithm(cert.signatureAlgorithm[0])
+      : 'SHA1withDSA';
 
   const isSignatureValid = checkSignature(
     publicKey,

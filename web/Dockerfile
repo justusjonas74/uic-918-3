@@ -1,6 +1,6 @@
 # 1. Base stage with node and pnpm
-FROM node:22-alpine AS base
-RUN npm install -g pnpm@11.4.0
+FROM node:24-alpine AS base
+RUN npm install -g pnpm@11.22.0
 RUN apk add --no-cache tzdata
 ENV TZ=Europe/Berlin
 
@@ -36,7 +36,7 @@ RUN if [ -d certs ] && ls certs/*.pem 1>/dev/null 2>&1; then node build/cli.js c
 RUN cd web && pnpm run build
 
 # 4. Production Runner stage
-FROM node:22-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 RUN apk add --no-cache tzdata

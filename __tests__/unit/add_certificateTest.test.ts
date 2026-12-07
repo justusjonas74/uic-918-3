@@ -1,6 +1,6 @@
-import { existsSync, writeFileSync, readFileSync, unlinkSync, mkdirSync, rmdirSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { describe, test, expect, beforeAll, afterAll } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { addCertificate } from '../../src/add_certificate.js';
 import { updateLocalCerts } from '../../src/postinstall/updateLocalCerts.js';
 
@@ -66,10 +66,7 @@ describe('addCertificate', () => {
   });
 
   test('should successfully add multiple certificates by paths', () => {
-    const certPaths = [
-      join(certsDir, '108000008.pem'),
-      join(certsDir, '3076AM013.pem')
-    ];
+    const certPaths = [join(certsDir, '108000008.pem'), join(certsDir, '3076AM013.pem')];
     addCertificate(certPaths, tempKeysPath);
 
     const keysData = JSON.parse(readFileSync(tempKeysPath, 'utf8'));
@@ -105,7 +102,7 @@ describe('addCertificate', () => {
     expect(() => addCertificate(dtv01Buffer, tempKeysPath)).toThrow(/already exists/);
   });
 
-  test('should throw error when raw PEM doesn\'t contain embedded RICS/KeyId', () => {
+  test("should throw error when raw PEM doesn't contain embedded RICS/KeyId", () => {
     // 537926001 does not have RICS/KeyId embedded in DN
     const content = readFileSync(join(certsDir, '537926001.pem'), 'utf8');
     expect(() => addCertificate(content, tempKeysPath)).toThrow(/Failed to determine RICS code/);
@@ -117,17 +114,17 @@ describe('addCertificate', () => {
     if (!existsSync(tempDir)) {
       mkdirSync(tempDir);
     }
-    
+
     // Copy 537926001.pem and 3076TR001.pem into it
     const file1 = readFileSync(join(certsDir, '537926001.pem'));
     const file2 = readFileSync(join(certsDir, '3076TR001.pem'));
-    
+
     writeFileSync(join(tempDir, '537926001.pem'), file1);
     writeFileSync(join(tempDir, '3076TR001.pem'), file2);
 
     try {
       addCertificate(tempDir, tempKeysPath);
-      
+
       const keysData = JSON.parse(readFileSync(tempKeysPath, 'utf8'));
       // Previous was 4. Now we added 537926001 (RICS 5379, KeyId 26001) and 3076TR001 (RICS 3076, KeyId TR001 but wait!
       // In the previous test we added 3076AM013 which has RICS 3076 but KeyID AM013.
@@ -158,7 +155,9 @@ describe('addCertificate', () => {
     expect(customKey).toBeDefined();
     expect(customKey!.isCustom[0]).toBe(true);
 
-    const anotherCustomKey = (keysData.keys.key as TestKey[]).find((k) => k.issuerCode[0] === '3634' && k.id[0] === 'DTV01');
+    const anotherCustomKey = (keysData.keys.key as TestKey[]).find(
+      (k) => k.issuerCode[0] === '3634' && k.id[0] === 'DTV01'
+    );
     expect(anotherCustomKey).toBeDefined();
     expect(anotherCustomKey!.isCustom[0]).toBe(true);
   }, 120000);

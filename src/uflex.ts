@@ -1,13 +1,13 @@
-import { parseStringPromise } from 'xml2js';
 import { fileURLToPath } from 'url';
+import { parseStringPromise } from 'xml2js';
 
 import type {
   ControlDetail,
   IssuingDetail,
+  TransportDocument,
   Traveler,
   TravelerDetail,
   TravelerStatus,
-  TransportDocument,
   UFLEXTicket
 } from './types/UFLEXTicket.js';
 
@@ -354,26 +354,26 @@ function mapTransportDocument(value: unknown): TransportDocument {
     token: record.token && ensureRecord(record.token, 'transportDocument.token'),
     ticket: ticket
       ? {
-        reservation: ticket.reservation && ensureRecord(ticket.reservation, 'transportDocument.ticket.reservation'),
-        carCarriageReservation:
-          ticket.carCarriageReservation &&
-          ensureRecord(ticket.carCarriageReservation, 'transportDocument.ticket.carCarriageReservation'),
-        openTicket: ticket.openTicket && ensureRecord(ticket.openTicket, 'transportDocument.ticket.openTicket'),
-        pass: ticket.pass && ensureRecord(ticket.pass, 'transportDocument.ticket.pass'),
-        voucher: ticket.voucher && ensureRecord(ticket.voucher, 'transportDocument.ticket.voucher'),
-        customerCard:
-          ticket.customerCard && ensureRecord(ticket.customerCard, 'transportDocument.ticket.customerCard'),
-        counterMark: ticket.counterMark && ensureRecord(ticket.counterMark, 'transportDocument.ticket.counterMark'),
-        parkingGround:
-          ticket.parkingGround && ensureRecord(ticket.parkingGround, 'transportDocument.ticket.parkingGround'),
-        fipTicket: ticket.fipTicket && ensureRecord(ticket.fipTicket, 'transportDocument.ticket.fipTicket'),
-        stationPassage:
-          ticket.stationPassage && ensureRecord(ticket.stationPassage, 'transportDocument.ticket.stationPassage'),
-        extension: ticket.extension && ensureRecord(ticket.extension, 'transportDocument.ticket.extension'),
-        delayConfirmation:
-          ticket.delayConfirmation &&
-          ensureRecord(ticket.delayConfirmation, 'transportDocument.ticket.delayConfirmation')
-      }
+          reservation: ticket.reservation && ensureRecord(ticket.reservation, 'transportDocument.ticket.reservation'),
+          carCarriageReservation:
+            ticket.carCarriageReservation &&
+            ensureRecord(ticket.carCarriageReservation, 'transportDocument.ticket.carCarriageReservation'),
+          openTicket: ticket.openTicket && ensureRecord(ticket.openTicket, 'transportDocument.ticket.openTicket'),
+          pass: ticket.pass && ensureRecord(ticket.pass, 'transportDocument.ticket.pass'),
+          voucher: ticket.voucher && ensureRecord(ticket.voucher, 'transportDocument.ticket.voucher'),
+          customerCard:
+            ticket.customerCard && ensureRecord(ticket.customerCard, 'transportDocument.ticket.customerCard'),
+          counterMark: ticket.counterMark && ensureRecord(ticket.counterMark, 'transportDocument.ticket.counterMark'),
+          parkingGround:
+            ticket.parkingGround && ensureRecord(ticket.parkingGround, 'transportDocument.ticket.parkingGround'),
+          fipTicket: ticket.fipTicket && ensureRecord(ticket.fipTicket, 'transportDocument.ticket.fipTicket'),
+          stationPassage:
+            ticket.stationPassage && ensureRecord(ticket.stationPassage, 'transportDocument.ticket.stationPassage'),
+          extension: ticket.extension && ensureRecord(ticket.extension, 'transportDocument.ticket.extension'),
+          delayConfirmation:
+            ticket.delayConfirmation &&
+            ensureRecord(ticket.delayConfirmation, 'transportDocument.ticket.delayConfirmation')
+        }
       : undefined
   };
 }

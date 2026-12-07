@@ -1,4 +1,4 @@
-import { FieldsType, SupportedTypes } from './FieldsType.js';
+import type { FieldsType, SupportedTypes } from './FieldsType.js';
 
 export type interpretFieldResult = { [index: string]: SupportedTypes };
 

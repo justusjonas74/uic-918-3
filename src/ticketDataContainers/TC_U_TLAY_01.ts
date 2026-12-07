@@ -1,5 +1,5 @@
-import { TicketContainerType } from '../TicketContainer.js';
-import { RCT2_BLOCKS, STRING, STR_INT } from '../block-types.js';
+import { RCT2_BLOCKS, STR_INT, STRING } from '../block-types.js';
+import type { TicketContainerType } from '../TicketContainer.js';
 
 const TC_U_TLAY_01: TicketContainerType = {
   name: 'U_TLAY',

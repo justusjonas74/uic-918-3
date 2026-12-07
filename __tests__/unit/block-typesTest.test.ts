@@ -1,7 +1,7 @@
-import { describe, expect, test, beforeAll } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
+import type { IEFS_DATA, RCT2_BLOCK } from '../../src/block-types.js';
 import bt from '../../src/TicketContainer.js';
-import { interpretFieldResult } from '../../src/utils.js';
-import { IEFS_DATA, RCT2_BLOCK } from '../../src/block-types.js';
+import type { interpretFieldResult } from '../../src/utils.js';
 
 describe('block-types.js', () => {
   test('should return an array', () => {
@@ -21,7 +21,7 @@ describe('block-types.js', () => {
     describe('STRING', () => {
       test('should return an String from a Buffer', () => {
         // const dataTypeArr = bt[0].versions['01'][0]
-        const dataTypeArr = bt.find((container) => container.name == 'U_HEAD' && container.version == '01')
+        const dataTypeArr = bt.find((container) => container.name === 'U_HEAD' && container.version === '01')
           ?.dataFields[0];
         const res = dataTypeArr?.interpreterFn;
         const testValue = 'GAUF';
@@ -30,7 +30,7 @@ describe('block-types.js', () => {
     });
     describe('HEX', () => {
       test('should return a hexadecimal encoded string representation from a Buffer', () => {
-        const dataTypeArr = bt.find((container) => container.name == 'U_HEAD' && container.version == '01')
+        const dataTypeArr = bt.find((container) => container.name === 'U_HEAD' && container.version === '01')
           ?.dataFields[2];
         const res = dataTypeArr?.interpreterFn;
         const testValue = '0123456789abcdef';
@@ -39,7 +39,7 @@ describe('block-types.js', () => {
     });
     describe('STR_INT', () => {
       test('should return a number from a Buffer encoded string', () => {
-        const dataTypeArr = bt.find((container) => container.name == 'U_TLAY' && container.version == '01')
+        const dataTypeArr = bt.find((container) => container.name === 'U_TLAY' && container.version === '01')
           ?.dataFields[1];
         const res = dataTypeArr?.interpreterFn;
         const testValue = 1234;
@@ -49,7 +49,7 @@ describe('block-types.js', () => {
     });
     describe('DB_DATETIME', () => {
       test('should return a Date from a Buffer encoded string', () => {
-        const dataTypeArr = bt.find((container) => container.name == 'U_HEAD' && container.version == '01')
+        const dataTypeArr = bt.find((container) => container.name === 'U_HEAD' && container.version === '01')
           ?.dataFields[3];
         const res = dataTypeArr?.interpreterFn;
         const str = '130419871215';
@@ -65,7 +65,7 @@ describe('block-types.js', () => {
       let res2: IEFS_DATA;
       let resDc10: IEFS_DATA;
       beforeAll(async () => {
-        const fn = bt.find((container) => container.name == '0080VU' && container.version == '01')?.dataFields[4]
+        const fn = bt.find((container) => container.name === '0080VU' && container.version === '01')?.dataFields[4]
           .interpreterFn;
         const testBuf = Buffer.from('130791f0187407d018763821000138221800000000130791f008dc060d18767a131c', 'hex');
         const testBufDc10 = Buffer.from('130791f0187407d018763821000138221800000000130791f008dc061018767a131c', 'hex');
@@ -99,7 +99,7 @@ describe('block-types.js', () => {
       });
     });
     describe('RCT2_TEST_DATA', () => {
-      const fn = bt.find((container) => container.name == 'U_TLAY' && container.version == '01')?.dataFields[2]
+      const fn = bt.find((container) => container.name === 'U_TLAY' && container.version === '01')?.dataFields[2]
         .interpreterFn;
       const RCT2_TEST_DATA = Buffer.from(
         '303030303031373130303031384d617274696e61204d75737465726d616e6e3031303030313731303030313654616765735469636b657420506c757330323030303137313030303239507265697373747566652031302c2056474e20476573616d747261756d3033303030313731303030333332372e30352e323031372030303a30302d32392e30352e323031372030333a30303035303030313731303030313030312e30312e31393930',
@@ -110,7 +110,9 @@ describe('block-types.js', () => {
         expect(Array.isArray(result)).toBe(true);
       });
       test('should return object as array items', () => {
-        result.forEach((items) => expect(items).toBeInstanceOf(Object));
+        for (const items of result) {
+          expect(items).toBeInstanceOf(Object);
+        }
       });
       test('should return objects inside array with specific properties', () => {
         result.forEach((item) => {
@@ -132,7 +134,7 @@ describe('block-types.js', () => {
       });
     });
     describe('auftraegeSblocks_V3', () => {
-      const fn = bt.find((container) => container.name == '0080BL' && container.version == '03')?.dataFields[1]
+      const fn = bt.find((container) => container.name === '0080BL' && container.version === '03')?.dataFields[1]
         .interpreterFn;
       const TEST_DATA = Buffer.from(
         '313031303132303138303130313230313832373839343134353200313653303031303030395370617270726569735330303230303031325330303330303031415330303930303036312d312d3439533031323030303130533031343030303253325330313530303035526965736153303136303031344ec3bc726e626572672b4369747953303231303033304e562a4c2d4862662031353a343820494345313531332d494345313731335330323330303133446f656765204672616e6369735330323630303032313353303238303031334672616e63697323446f656765533033313030313030312e30312e32303138533033323030313030312e30312e32303138533033353030303531303239375330333630303033323834',
@@ -155,7 +157,7 @@ describe('block-types.js', () => {
         });
       });
       describe('auftraegeSblocks_V3.sblocks', () => {
-        const fn = bt.find((container) => container.name == '0080BL' && container.version == '03')?.dataFields[1]
+        const fn = bt.find((container) => container.name === '0080BL' && container.version === '03')?.dataFields[1]
           .interpreterFn;
         const TEST_DATA = Buffer.from(
           '313031303132303138303130313230313832373839343134353200313653303031303030395370617270726569735330303230303031325330303330303031415330303930303036312d312d3439533031323030303130533031343030303253325330313530303035526965736153303136303031344ec3bc726e626572672b4369747953303231303033304e562a4c2d4862662031353a343820494345313531332d494345313731335330323330303133446f656765204672616e6369735330323630303032313353303238303031334672616e63697323446f656765533033313030313030312e30312e32303138533033323030313030312e30312e32303138533033353030303531303239375330333630303033323834',
@@ -171,7 +173,7 @@ describe('block-types.js', () => {
       });
     });
     describe('auftraegeSblocks_V2', () => {
-      const fn = bt.find((container) => container.name == '0080BL' && container.version == '02')?.dataFields[1]
+      const fn = bt.find((container) => container.name === '0080BL' && container.version === '02')?.dataFields[1]
         .interpreterFn;
       const TEST_DATA = Buffer.from(
         '3130313233343536373839213031323334353637383921303130343230313830313034323031383031303432303138313653303031303030395370617270726569735330303230303031325330303330303031415330303930303036312d312d3439533031323030303130533031343030303253325330313530303035526965736153303136303031344ec3bc726e626572672b4369747953303231303033304e562a4c2d4862662031353a343820494345313531332d494345313731335330323330303133446f656765204672616e6369735330323630303032313353303238303031334672616e63697323446f656765533033313030313030312e30312e32303138533033323030313030312e30312e32303138533033353030303531303239375330333630303033323834',
@@ -197,7 +199,7 @@ describe('block-types.js', () => {
       });
     });
     describe('AUSWEIS_TYP', () => {
-      const fn = bt.find((container) => container.name == '0080ID' && container.version == '01')?.dataFields[0]
+      const fn = bt.find((container) => container.name === '0080ID' && container.version === '01')?.dataFields[0]
         .interpreterFn;
       const TEST_DATA = Buffer.from('09');
       const result = fn!(TEST_DATA);

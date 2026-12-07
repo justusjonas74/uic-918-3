@@ -1,24 +1,25 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import Link from 'next/link';
 import {
-  Upload,
-  Binary,
-  CheckCircle2,
-  XCircle,
   AlertTriangle,
-  Ticket,
-  User,
-  Calendar,
-  Train,
-  Copy,
-  Check,
-  FileCode,
   ArrowRight,
+  Award,
+  Binary,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileCode,
   RefreshCw,
-  Award
+  Ticket,
+  Train,
+  Upload,
+  User,
+  XCircle
 } from 'lucide-react';
+import Link from 'next/link';
+import type React from 'react';
+import { useRef, useState } from 'react';
 
 interface Container {
   id: string;
@@ -274,6 +275,7 @@ export default function Home() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
               {travelers.map((traveler: any, idx: number) => (
                 <div
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static decoded ticket data
                   key={idx}
                   className="brutal-card"
                   style={{
@@ -439,6 +441,7 @@ export default function Home() {
 
                 return (
                   <div
+                    // biome-ignore lint/suspicious/noArrayIndexKey: static decoded ticket data
                     key={idx}
                     className="brutal-card"
                     style={{ padding: '1rem', margin: 0, borderWidth: '2px', boxShadow: '2px 2px 0px #000' }}
@@ -564,7 +567,11 @@ export default function Home() {
           [ WEB-APP ZUM ENTSCHLÜSSELN VON BAHN-TICKETS ]
         </p>
         <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'center' }}>
-          <Link href="/certs" className="brutal-btn brutal-btn-teal" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+          <Link
+            href="/certs"
+            className="brutal-btn brutal-btn-teal"
+            style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+          >
             <Award size={16} />
             Zertifikate verwalten
           </Link>
@@ -578,6 +585,7 @@ export default function Home() {
           {/* Tab Selection */}
           <div className="brutal-tab-container">
             <button
+              type="button"
               className={`brutal-tab ${activeTab === 'hex' ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab('hex');
@@ -588,6 +596,7 @@ export default function Home() {
               Hex-Daten
             </button>
             <button
+              type="button"
               className={`brutal-tab ${activeTab === 'upload' ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab('upload');
@@ -605,11 +614,13 @@ export default function Home() {
               {activeTab === 'hex' ? (
                 <div>
                   <label
+                    htmlFor="hex-input"
                     style={{ display: 'block', fontWeight: 900, marginBottom: '0.5rem', textTransform: 'uppercase' }}
                   >
                     Raw Hex-Daten eingeben:
                   </label>
                   <textarea
+                    id="hex-input"
                     className="brutal-input"
                     rows={10}
                     placeholder="z.B. 23555430323336333444545830336889AC..."
@@ -625,12 +636,22 @@ export default function Home() {
               ) : (
                 <div>
                   <label
+                    htmlFor="barcode-file-input"
                     style={{ display: 'block', fontWeight: 900, marginBottom: '0.5rem', textTransform: 'uppercase' }}
                   >
                     Aztec-Barcode Bild hochladen:
                   </label>
 
-                  <div
+                  <input
+                    id="barcode-file-input"
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
                     className="brutal-input"
                     onDragEnter={handleDrag}
                     onDragOver={handleDrag}
@@ -651,19 +672,12 @@ export default function Home() {
                     }}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      accept="image/*"
-                      style={{ display: 'none' }}
-                    />
                     <Upload size={48} style={{ marginBottom: '1rem' }} />
-                    <p style={{ fontWeight: 800 }}>Drag & Drop die Bilddatei hierher</p>
-                    <p style={{ fontSize: '0.8rem', marginTop: '0.25rem', color: '#666' }}>
+                    <span style={{ display: 'block', fontWeight: 800 }}>Drag &amp; Drop die Bilddatei hierher</span>
+                    <span style={{ display: 'block', fontSize: '0.8rem', marginTop: '0.25rem', color: '#666' }}>
                       oder klicke zum Auswählen (PNG, JPG, JPEG)
-                    </p>
-                  </div>
+                    </span>
+                  </button>
 
                   {/* Image Preview */}
                   {filePreview && (
@@ -956,16 +970,19 @@ export default function Home() {
                 Daten-Container
               </h2>
 
-              {result.ticketContainers.map((container, idx) => {
+              {result.ticketContainers.map((container) => {
                 const isOpen = expandedContainers[container.id];
                 const viewMode = containerViewMode[container.id] || 'details';
 
                 return (
                   <div key={container.id} className="brutal-card" style={{ padding: '0 0 1rem 0', overflow: 'hidden' }}>
                     {/* Container Title Header Accordion Trigger */}
-                    <div
+                    <button
+                      type="button"
                       onClick={() => toggleContainer(container.id)}
                       style={{
+                        width: '100%',
+                        border: 'none',
                         background: isOpen ? 'var(--accent-yellow)' : '#fff',
                         padding: '1rem',
                         cursor: 'pointer',
@@ -976,18 +993,19 @@ export default function Home() {
                         fontWeight: 900,
                         fontSize: '1.1rem',
                         textTransform: 'uppercase',
-                        userSelect: 'none'
+                        userSelect: 'none',
+                        textAlign: 'left'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <span className="brutal-badge brutal-badge-teal" style={{ background: '#000', color: '#fff' }}>
                           {container.id}
                         </span>
                         <span style={{ fontSize: '0.85rem', fontWeight: 800 }}>
                           [ Version {container.version} | {container.length} Bytes ]
                         </span>
-                      </div>
-                      <div
+                      </span>
+                      <span
                         style={{
                           transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
                           transition: 'transform 0.15s ease',
@@ -995,8 +1013,8 @@ export default function Home() {
                         }}
                       >
                         <ArrowRight size={20} />
-                      </div>
-                    </div>
+                      </span>
+                    </button>
 
                     {/* Container Content Body */}
                     {isOpen && (

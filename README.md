@@ -2,9 +2,8 @@
 
 [![TypeScript](https://img.shields.io/badge/%3C%2F%3E-TypeScript-%230074c1.svg)](https://www.typescriptlang.org/)
 ![Build Status](https://github.com/justusjonas74/uic-918-3/actions/workflows/node.js.yml/badge.svg)
-[![Coverage Status](https://coveralls.io/repos/github/justusjonas74/uic-918-3/badge.svg?branch=master)](https://coveralls.io/github/justusjonas74/uic-918-3?branch=master)
 [![npm version](https://badge.fury.io/js/uic-918-3.svg)](https://badge.fury.io/js/uic-918-3)
-[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square)](https://github.com/prettier/prettier)
+[![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
 
 A Node.js package written in Typescript for decoding and parsing barcodes according to the "UIC 918.3" specification, which is commonly used on Print and Mobile Tickets from public transport companies (e.g. Deutsche Bahn).
 
@@ -20,7 +19,7 @@ npm install uic-918-3
 npm install -g uic-918-3
 ```
 
-Or checkout the master branch on GitHub:
+Or checkout the main branch on GitHub:
 
 ```bash
 git clone https://github.com/justusjonas74/uic-918-3.git
@@ -89,7 +88,6 @@ addCertificate([pemContent, pemBuffer]);
 
 Manually imported certificates will be preserved in `keys.json` when the postinstall script runs or updates central certificates.
 
-
 ### Options
 
 Following options are available:
@@ -123,15 +121,19 @@ The returning object consists of (among other things) one or more `TicketDataCon
 Experimental support for the new U_FLEX container is provided through a WebAssembly decoder that is generated from the official ASN.1 schema. The workflow is:
 
 1. Install the native toolchain once on your machine (tested with `asn1c >= 0.9.29`, `emscripten >= 3.1`). On macOS that could look like:
+
    ```bash
    brew install asn1c emscripten
    ```
 2. Build the decoder artifacts (downloads the schema if necessary, runs `asn1c`, and compiles the C bridge with Emscripten):
+
    ```bash
    pnpm run build:uflex-wasm
    ```
+
    The resulting `wasm/u_flex_decoder.{js,wasm}` files are bundled automatically with the npm package.
 3. Use the high-level API:
+
    ```ts
    import { parseUFLEX, type UFLEXTicket } from 'uic-918-3';
 

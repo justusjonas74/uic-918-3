@@ -1,4 +1,5 @@
-import { ReaderOptions, readBarcodes } from 'zxing-wasm/reader';
+import { type ReaderOptions, readBarcodes } from 'zxing-wasm/reader';
+
 const defaultOptions: ReaderOptions = {
   tryHarder: true,
   formats: ['Aztec']

@@ -2,6 +2,7 @@ import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/con
 
 export default defineConfig({
   test: {
+    globalSetup: ['./__tests__/globalSetup.ts'],
     exclude: [...configDefaults.exclude, 'build/**/*', '.direnv/**/*'],
     // include: ['**/__tests__/**/*.ts', '**/__tests__/**/*.tsx'],
     coverage: {

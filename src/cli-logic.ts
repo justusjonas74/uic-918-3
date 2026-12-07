@@ -1,8 +1,8 @@
-import treeify from 'treeify';
 import chalk from 'chalk';
+import treeify from 'treeify';
+import { type ParsedUIC918Barcode, TicketDataContainer } from './barcode-data.js';
+import type { SupportedTypes } from './FieldsType.js';
 import { readBarcode } from './index.js';
-import { ParsedUIC918Barcode, TicketDataContainer } from './barcode-data.js';
-import { SupportedTypes } from './FieldsType.js';
 
 const onSuccessFn = (data: ParsedUIC918Barcode): void => {
   if (data && data.ticketContainers.length > 0) {
@@ -12,18 +12,21 @@ const onSuccessFn = (data: ParsedUIC918Barcode): void => {
         // @ts-expect-error Types from @types/treeify are not compatible with the current version of treeify
         console.log(chalk.green(treeify.asTree(ct.container_data, true, false)));
         console.log('\n');
-
       } else {
         console.log(chalk.bold.bgRed('Unknown Container'));
       }
-      if (data.isSignatureValid == true || false) {
-        console.log(chalk.bold.bgGreen.black('Signature'));
-        // @ts-expect-error Types from @types/treeify are not compatible with the current version of treeify
-        console.log(chalk.green(treeify.asTree({ isSignatureValid: data.isSignatureValid }, true, false)));
-        console.log('\n');
-      }
-
-    })
+    });
+    if (data.validityOfSignature !== undefined) {
+      console.log(chalk.bold.bgGreen.black('Signature'));
+      const signatureSummary = {
+        validityOfSignature: data.validityOfSignature,
+        ...(data.isSignatureValid !== undefined ? { isSignatureValid: data.isSignatureValid } : {})
+      };
+      // @ts-expect-error Types from @types/treeify are not compatible with the current version of treeify
+      const signatureTree = treeify.asTree(signatureSummary, true, false);
+      console.log(chalk.green(signatureTree));
+      console.log('\n');
+    }
   } else {
     console.log(chalk.bgRed('No Data found.'));
   }
@@ -34,12 +37,11 @@ const onRejectedFn = (reason: unknown): void => {
 };
 
 const interpretBarcode = async (file_path: string, opts = {}): Promise<void> => {
-
   try {
-    const barcode = await readBarcode(file_path, opts)
-    onSuccessFn(barcode)
+    const barcode = await readBarcode(file_path, opts);
+    onSuccessFn(barcode);
   } catch (error) {
     onRejectedFn(error);
   }
 };
-export default interpretBarcode
+export default interpretBarcode;

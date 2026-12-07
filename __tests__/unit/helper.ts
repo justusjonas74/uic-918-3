@@ -1,8 +1,8 @@
-import { deflateSync } from 'zlib';
 import { existsSync } from 'fs';
 import { join } from 'path';
-import { updateLocalCerts } from '../../src/postinstall/updateLocalCerts.js';
+import { deflateSync } from 'zlib';
 import { addCertificate } from '../../src/add_certificate.js';
+import { updateLocalCerts } from '../../src/postinstall/updateLocalCerts.js';
 
 export const ensureTestCerts = async (filePath: string): Promise<void> => {
   if (!existsSync(filePath)) {

@@ -1,7 +1,6 @@
-import { describe, vi, expect, beforeEach, test } from 'vitest';
-
-import { handleError, interpretField, pad, parseContainers, parsingFunction } from '../../src/utils.js';
-import { FieldsType, SupportedTypes } from '../../src/FieldsType.js';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import type { FieldsType, SupportedTypes } from '../../src/FieldsType.js';
+import { handleError, interpretField, pad, parseContainers, type parsingFunction } from '../../src/utils.js';
 
 describe('utils.js', () => {
   describe('utils.interpretField', () => {

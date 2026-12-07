@@ -1,19 +1,11 @@
-import { beforeAll, describe, expect, test } from 'vitest';
-
+import { describe, expect, test } from 'vitest';
+import type { ParsedUIC918Barcode, TicketDataContainer } from '../../src/barcode-data.js';
 import {
-  TicketSignatureVerficationStatus,
-  verifyTicket,
+  ensureDerSignature,
   mapSignatureAlgorithm,
-  ensureDerSignature
+  TicketSignatureVerficationStatus,
+  verifyTicket
 } from '../../src/check_signature.js';
-import { ParsedUIC918Barcode, TicketDataContainer } from '../../src/barcode-data.js';
-import { ensureTestCerts } from './helper.js';
-import { join } from 'path';
-
-const filePath = join(__dirname, '../../keys.json');
-beforeAll(async () => {
-  await ensureTestCerts(filePath);
-});
 
 describe('check_signature.js', () => {
   describe('verifyTicket()', () => {

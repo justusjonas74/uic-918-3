@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'fs';
-import { join, basename, resolve, dirname } from 'path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import rs from 'jsrsasign';
+import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -49,10 +48,7 @@ function parseASN1Date(timeStr: string): string {
   return '';
 }
 
-export function addCertificate(
-  input: string | Buffer | Array<string | Buffer>,
-  customKeysPath?: string
-): number {
+export function addCertificate(input: string | Buffer | Array<string | Buffer>, customKeysPath?: string): number {
   const targetPath = customKeysPath || keysJsonPath;
   const inputs = Array.isArray(input) ? input : [input];
   const pemContents: { content: string; filePath?: string }[] = [];
@@ -190,9 +186,7 @@ export function addCertificate(
       });
 
       if (isDuplicateInJSON || isDuplicateInBatch) {
-        throw new Error(
-          `Certificate with RICS ${finalRics} and Key ID ${finalKeyId} already exists in keys.json.`
-        );
+        throw new Error(`Certificate with RICS ${finalRics} and Key ID ${finalKeyId} already exists in keys.json.`);
       }
 
       const startDate = parseASN1Date(x.getNotBefore());
@@ -236,9 +230,7 @@ export function addCertificate(
   }
 
   if (errors.length > 0) {
-    const errorDetails = errors.map(err => 
-      `${err.file ? `[${basename(err.file)}] ` : ''}${err.message}`
-    ).join('\n');
+    const errorDetails = errors.map((err) => `${err.file ? `[${basename(err.file)}] ` : ''}${err.message}`).join('\n');
     const err = new Error(`Some certificates could not be imported:\n${errorDetails}`);
     (err as any).addedCount = addedKeys.length;
     throw err;
@@ -287,9 +279,7 @@ export function showCertificate(selector: string, customKeysPath?: string): any 
   const finalRics = /^\d+$/.test(rics) ? String(parseInt(rics, 10)) : rics;
   const finalKeyId = /^\d+$/.test(keyId) ? String(parseInt(keyId, 10)) : keyId;
 
-  const key = keysData.keys.key.find((k: any) => 
-    k.issuerCode.includes(finalRics) && k.id.includes(finalKeyId)
-  );
+  const key = keysData.keys.key.find((k: any) => k.issuerCode.includes(finalRics) && k.id.includes(finalKeyId));
 
   if (!key) {
     throw new Error(`Certificate not found for selector "${selector}".`);
@@ -297,4 +287,3 @@ export function showCertificate(selector: string, customKeysPath?: string): any 
 
   return key;
 }
-

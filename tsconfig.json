@@ -1,20 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "types": [
-      "node",
-      "@types/emscripten"
-    ],
+    "lib": ["ES2022", "DOM"],
+    "types": ["node", "@types/emscripten"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "outDir": "./build",
     "esModuleInterop": true,
-    "importHelpers": true,
     "strict": true,
     "sourceMap": true,
     "forceConsistentCasingInFileNames": true,
@@ -29,8 +22,5 @@
     "declaration": true,
     "isolatedModules": true
   },
-  "include": [
-    "src",
-    "__tests__"
-  ],
+  "include": ["src", "__tests__"]
 }
