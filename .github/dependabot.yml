@@ -1,10 +1,13 @@
 version: 2
-  
+
 updates:
-  - package-ecosystem: "npm"
+  - package-ecosystem: "pnpm"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
 
     # Ignore major updates
     ignore:
@@ -15,28 +18,29 @@ updates:
     # Group all minor & patch updates into one PR
     groups:
       all-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      security-minor-and-patch:
+        applies-to: security-updates
         patterns:
           - "*"
         update-types:
           - "minor"
           - "patch"
 
-  - package-ecosystem: "npm"
-    directory: "/web"
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "weekly"
-
-    # Ignore major updates
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
-
-    # Group all minor & patch updates into one PR
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
     groups:
-      all-minor-and-patch:
+      github-actions:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
+
