@@ -26,7 +26,8 @@ The application is built using **Next.js** (App Router), **React**, and **TypeSc
 
 Inside this `/web` directory:
 
-- **[`app/page.tsx`](file:///home/francis/github/uic-918-3/web/app/page.tsx)**: The main client-side landing page, containing tab selection, drag-and-drop file upload, decoding request trigger, and container presentation layout.
+- **[`app/page.tsx`](file:///home/francis/github/uic-918-3/web/app/page.tsx)**: The main client-side landing page, managing input/decoding state and orchestrating the UI components.
+- **`app/components/`**: Modular UI components (`UploadPanel`, `DecodeStatusPanel`, `SignatureCard`, `TicketSummary`, `ContainerAccordion`, `UFlexDetails`, and shared `types`).
 - **[`app/api/decode/route.ts`](file:///home/francis/github/uic-918-3/web/app/api/decode/route.ts)**: API route endpoint (`POST /api/decode`). Cleans hex/image inputs, uses `readBarcode` and `interpretBarcode` from the library, recursively sanitizes binary buffer fields, handles signature verification fallback, and returns JSON.
 - **[`app/globals.css`](file:///home/francis/github/uic-918-3/web/app/globals.css)**: Holds global layout wrappers, themes, colors, and the custom Neo-Brutalist CSS classes (like `brutal-card`, `brutal-badge`, etc.).
 - **[`app/layout.tsx`](file:///home/francis/github/uic-918-3/web/app/layout.tsx)**: Base HTML wrapper configuring metadata, language (`de`), and main responsive grid containers.
