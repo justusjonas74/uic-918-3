@@ -6,6 +6,7 @@ samples/
 keys.json
 certs/*
 !certs/.gitkeep
+emscripten-cache-*/
 .DS_Store
 build/
 #postinstall/
