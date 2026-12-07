@@ -20,7 +20,7 @@
   "scripts": {
     "clean": "node -e \"import('node:fs').then((fs) => { for (const dir of ['coverage', 'build', 'tmp', 'postinstall']) fs.rmSync(dir, { recursive: true, force: true }); })\"",
     "test": "vitest run unit --config __tests__/vitest.config.ts",
-    "test:coverage": "vitest run unit --config __tests__/vitest.config.ts --coverage.enabled --coverage.all",
+    "test:coverage": "vitest run unit --config __tests__/vitest.config.ts --coverage.enabled",
     "test:watch": "vitest unit --config __tests__/vitest.config.ts",
     "postinstall": "node postinstall/updateCerts.js",
     "build": "tsc -p tsconfig.release.json && tsc -p tsconfig.postinstall.json",
@@ -63,9 +63,9 @@
     "@types/node": "^24.13.3",
     "@types/treeify": "^1.0.3",
     "@types/xml2js": "^0.4.14",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
