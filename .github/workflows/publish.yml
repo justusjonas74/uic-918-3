@@ -1,0 +1,85 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run npm publish --dry-run without publishing"
+        type: boolean
+        default: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Verify release tag matches package.json version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$PKG_VERSION" != "$RELEASE_TAG" ]; then
+            echo "Mismatch: package.json has $PKG_VERSION, but release tag is $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure latest npm CLI for Trusted Publishing (OIDC)
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Install asn1c
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y asn1c
+
+      - name: Setup Emscripten
+        uses: pyodide/setup-emsdk@v15
+        with:
+          version: "latest"
+          actions-cache-folder: "emscripten-cache-publish"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build release artifacts
+        run: pnpm run build:release
+
+      - name: Verify required release files exist
+        run: |
+          test -f build/index.js
+          test -f build/cli.js
+          test -f postinstall/updateCerts.js
+          test -f wasm/u_flex_decoder.js
+          test -f wasm/u_flex_decoder.wasm
+
+      - name: Run unit tests
+        run: pnpm run test
+
+      - name: Publish to npm
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --ignore-scripts --access public --dry-run
+          else
+            npm publish --ignore-scripts --access public
+          fi
