@@ -18,7 +18,6 @@
     "noImplicitAny": true,
     "resolveJsonModule": true,
     "noImplicitThis": false,
-    "strictNullChecks": false,
     "declaration": true,
     "isolatedModules": true
   },

@@ -9,7 +9,6 @@ const TC_U_FLEX_03: TicketContainerType = {
   dataFields: [
     {
       name: 'FCB_Container',
-      length: null,
       interpreterFn: (x: Buffer) => parseUFLEX(x.toString('hex'))
     }
   ]

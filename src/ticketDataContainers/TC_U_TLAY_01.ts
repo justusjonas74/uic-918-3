@@ -17,7 +17,6 @@ const TC_U_TLAY_01: TicketContainerType = {
     },
     {
       name: 'rct2_blocks',
-      length: null,
       interpreterFn: RCT2_BLOCKS
     }
   ]

@@ -31,7 +31,7 @@ export function parseContainers(data: Buffer, f: parsingFunction): SupportedType
   while (remainder.length > 0) {
     const result = f(remainder);
     containers.push(result[0]);
-    remainder = result[1];
+    remainder = result[1] ?? Buffer.alloc(0);
   }
   return containers;
 }

@@ -3,6 +3,7 @@ import { parseStringPromise } from 'xml2js';
 
 import type {
   ControlDetail,
+  GeoCoordinate,
   IssuingDetail,
   TransportDocument,
   Traveler,
@@ -213,6 +214,26 @@ function toRecordArray(value: unknown, context: string): JsonRecord[] | undefine
   return entries.map((entry) => ensureRecord(entry, context));
 }
 
+function optionalRecord(value: unknown, context: string): JsonRecord | undefined {
+  return value ? ensureRecord(value, context) : undefined;
+}
+
+function mapGeoCoordinate(value: unknown): GeoCoordinate | undefined {
+  const record = optionalRecord(value, 'issuingDetail.pointOfSale');
+  if (!record) {
+    return undefined;
+  }
+  return {
+    geoUnit: asString(record.geoUnit),
+    coordinateSystem: asString(record.coordinateSystem),
+    hemisphereLongitude: asString(record.hemisphereLongitude),
+    hemisphereLatitude: asString(record.hemisphereLatitude),
+    longitude: asNumber(record.longitude),
+    latitude: asNumber(record.latitude),
+    accuracy: asNumber(record.accuracy) ?? asString(record.accuracy)
+  };
+}
+
 function coercePrimitive(value: unknown): unknown {
   if (typeof value !== 'string') {
     return value;
@@ -275,11 +296,11 @@ function mapIssuingDetail(value: JsonRecord): IssuingDetail {
     currency: asString(value.currency),
     currencyFract: asNumber(value.currencyFract),
     issuerPNR: asString(value.issuerPNR),
-    extension: value.extension && ensureRecord(value.extension, 'issuingDetail.extension'),
+    extension: optionalRecord(value.extension, 'issuingDetail.extension'),
     issuedOnTrainNum: asNumber(value.issuedOnTrainNum),
     issuedOnTrainIA5: asString(value.issuedOnTrainIA5),
     issuedOnLine: asNumber(value.issuedOnLine),
-    pointOfSale: value.pointOfSale && ensureRecord(value.pointOfSale, 'issuingDetail.pointOfSale')
+    pointOfSale: mapGeoCoordinate(value.pointOfSale)
   };
 }
 
@@ -343,36 +364,32 @@ function mapControlDetail(value: JsonRecord): ControlDetail {
     reductionCardCheckRequired: asBoolean(value.reductionCardCheckRequired),
     infoText: asString(value.infoText),
     includedTickets,
-    extension: value.extension && ensureRecord(value.extension, 'controlDetail.extension')
+    extension: optionalRecord(value.extension, 'controlDetail.extension')
   };
 }
 
 function mapTransportDocument(value: unknown): TransportDocument {
   const record = ensureRecord(value, 'transportDocument');
-  const ticket = record.ticket && ensureRecord(record.ticket, 'transportDocument.ticket');
+  const ticket = optionalRecord(record.ticket, 'transportDocument.ticket');
   return {
-    token: record.token && ensureRecord(record.token, 'transportDocument.token'),
+    token: optionalRecord(record.token, 'transportDocument.token'),
     ticket: ticket
       ? {
-          reservation: ticket.reservation && ensureRecord(ticket.reservation, 'transportDocument.ticket.reservation'),
-          carCarriageReservation:
-            ticket.carCarriageReservation &&
-            ensureRecord(ticket.carCarriageReservation, 'transportDocument.ticket.carCarriageReservation'),
-          openTicket: ticket.openTicket && ensureRecord(ticket.openTicket, 'transportDocument.ticket.openTicket'),
-          pass: ticket.pass && ensureRecord(ticket.pass, 'transportDocument.ticket.pass'),
-          voucher: ticket.voucher && ensureRecord(ticket.voucher, 'transportDocument.ticket.voucher'),
-          customerCard:
-            ticket.customerCard && ensureRecord(ticket.customerCard, 'transportDocument.ticket.customerCard'),
-          counterMark: ticket.counterMark && ensureRecord(ticket.counterMark, 'transportDocument.ticket.counterMark'),
-          parkingGround:
-            ticket.parkingGround && ensureRecord(ticket.parkingGround, 'transportDocument.ticket.parkingGround'),
-          fipTicket: ticket.fipTicket && ensureRecord(ticket.fipTicket, 'transportDocument.ticket.fipTicket'),
-          stationPassage:
-            ticket.stationPassage && ensureRecord(ticket.stationPassage, 'transportDocument.ticket.stationPassage'),
-          extension: ticket.extension && ensureRecord(ticket.extension, 'transportDocument.ticket.extension'),
-          delayConfirmation:
-            ticket.delayConfirmation &&
-            ensureRecord(ticket.delayConfirmation, 'transportDocument.ticket.delayConfirmation')
+          reservation: optionalRecord(ticket.reservation, 'transportDocument.ticket.reservation'),
+          carCarriageReservation: optionalRecord(
+            ticket.carCarriageReservation,
+            'transportDocument.ticket.carCarriageReservation'
+          ),
+          openTicket: optionalRecord(ticket.openTicket, 'transportDocument.ticket.openTicket'),
+          pass: optionalRecord(ticket.pass, 'transportDocument.ticket.pass'),
+          voucher: optionalRecord(ticket.voucher, 'transportDocument.ticket.voucher'),
+          customerCard: optionalRecord(ticket.customerCard, 'transportDocument.ticket.customerCard'),
+          counterMark: optionalRecord(ticket.counterMark, 'transportDocument.ticket.counterMark'),
+          parkingGround: optionalRecord(ticket.parkingGround, 'transportDocument.ticket.parkingGround'),
+          fipTicket: optionalRecord(ticket.fipTicket, 'transportDocument.ticket.fipTicket'),
+          stationPassage: optionalRecord(ticket.stationPassage, 'transportDocument.ticket.stationPassage'),
+          extension: optionalRecord(ticket.extension, 'transportDocument.ticket.extension'),
+          delayConfirmation: optionalRecord(ticket.delayConfirmation, 'transportDocument.ticket.delayConfirmation')
         }
       : undefined
   };

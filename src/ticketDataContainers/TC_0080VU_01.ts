@@ -27,7 +27,6 @@ const TC_0080VU_01: TicketContainerType = {
     },
     {
       name: 'VDV_EFS_BLOCK',
-      length: null,
       interpreterFn: EFS_DATA
     }
   ]
