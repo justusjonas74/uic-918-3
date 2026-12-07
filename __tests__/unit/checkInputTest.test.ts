@@ -1,7 +1,7 @@
-import { describe, expect, test, beforeAll } from 'vitest';
+import fs from 'fs';
 
 import path from 'path';
-import fs from 'fs';
+import { beforeAll, describe, expect, test } from 'vitest';
 
 import { loadFileOrBuffer } from '../../src/checkInput.js';
 

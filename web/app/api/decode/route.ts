@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { readBarcode, interpretBarcode } from 'uic-918-3';
+import { type NextRequest, NextResponse } from 'next/server';
+import { interpretBarcode, readBarcode } from 'uic-918-3';
 
 // Recursive helper to sanitize binary Buffers and serialize container properties
 function serializeBuffers(obj: any): any {
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing input data' }, { status: 400 });
     }
 
-    let decodedResult;
+    let decodedResult: any;
 
     try {
       if (type === 'hex') {
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       }
     } catch (verifError: any) {
       console.warn('Signature verification threw an error, falling back to simple decoding:', verifError.message);
-      
+
       try {
         if (type === 'hex') {
           const cleanHex = data.replace(/[\s:-]/g, '');
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
           const buffer = Buffer.from(base64String, 'base64');
           decodedResult = await readBarcode(buffer, { verifySignature: false });
         }
-        
+
         // Mark signature as failed due to error
         decodedResult.validityOfSignature = `Error verifying signature: ${verifError.message}` as any;
         decodedResult.isSignatureValid = false;

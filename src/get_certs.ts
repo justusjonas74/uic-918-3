@@ -1,13 +1,10 @@
 import { promises } from 'fs';
-import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 
 import { fileName } from './certs_url.js';
+
 const { readFile } = promises;
-
-import pkg from 'lodash';
-const { find } = pkg;
-
 
 export interface UICKeys {
   keys: Keys;
@@ -57,11 +54,7 @@ const loadKeysFromKeyJSONFile = async (): Promise<UICKeys> => {
 };
 
 const selectCert = (keys: UICKeys, ricsCode: number, keyId: string): Key | undefined => {
-  const searchPattern = {
-    issuerCode: [ricsCode.toString()],
-    id: [keyId]
-  };
-  const cert = find<Key>(keys.keys.key, searchPattern);
+  const cert = keys.keys.key.find((k) => k.issuerCode?.[0] === ricsCode.toString() && k.id?.[0] === keyId);
   if (!cert) {
     console.log(`Couldn't find a certificate for issuer ${ricsCode} and key number ${keyId}`);
   }
@@ -72,7 +65,7 @@ export const getCertByID = async (orgId: number, keyId: string): Promise<Key | u
   try {
     const keys = await loadKeysFromKeyJSONFile();
     const cert = selectCert(keys, orgId, keyId);
-    return cert
+    return cert;
   } catch (error) {
     console.log(error);
     return undefined;

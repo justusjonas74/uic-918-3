@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
+
 const program = new Command();
 
 import chalk from 'chalk';
-import interpretBarcode from './cli-logic.js';
-import { addCertificate, listCertificates, showCertificate } from './add_certificate.js';
-
 // Get the version from package.json
 import { readFileSync } from 'fs';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { dirname } from 'path';
+import { addCertificate, listCertificates, showCertificate } from './add_certificate.js';
+import interpretBarcode from './cli-logic.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -19,30 +18,23 @@ const __dirname = dirname(__filename);
 const data = JSON.parse(readFileSync(join(__dirname, './../package.json'), 'utf8'));
 const { version } = data;
 
-program
-  .name('uic918')
-  .version(version)
-  .description('CLI Parser for UIC-918.3 barcodes');
+program.name('uic918').version(version).description('CLI Parser for UIC-918.3 barcodes');
 
-// program
-// .usage('[options] <file ...>')
-// .option('-i, --image', 'if file is an image (png,jpeg,...)')
-// .option('-s, --signature', 'verify the barcode signature')
-// // .parse(process.argv);
-// .argument('<string>');
-program.command('image')
+program
+  .command('image')
   .description('Parse an image file (png, jpeg, ...)')
   .argument('<pathToFile>', 'path of image file(s) to parse')
   .option('-s, --verifySignature', 'verify the barcode signature')
   .action((pathToFile, options) => {
     drawIntro();
-    const verifySignature = options.verifySignature
-    const opts = verifySignature ? { verifySignature: true } : {}
+    const verifySignature = options.verifySignature;
+    const opts = verifySignature ? { verifySignature: true } : {};
     interpretBarcode(pathToFile, opts);
   });
 
 const certCmd = program.command('certificate').description('Certificate management');
-certCmd.command('add')
+certCmd
+  .command('add')
   .description('Add one or more certificates (PEM) to keys.json')
   .argument('<paths...>', 'path of certificate file(s) or directory to add')
   .action((paths) => {
@@ -66,7 +58,8 @@ certCmd.command('add')
     }
   });
 
-certCmd.command('list')
+certCmd
+  .command('list')
   .description('List all certificates in keys.json')
   .action(() => {
     try {
@@ -82,7 +75,7 @@ certCmd.command('list')
         const selector = `${rics}:${keyId}`;
         const name = String(key.issuerName?.[0] || '');
         const expires = String(key.endDate?.[0] || 'N/A');
-        const isCustom = (key.isCustom?.[0] === true) ? 'Yes' : 'No';
+        const isCustom = key.isCustom?.[0] === true ? 'Yes' : 'No';
         return [selector, name, rics, keyId, expires, isCustom];
       });
       printTable(headers, rows);
@@ -93,7 +86,8 @@ certCmd.command('list')
     }
   });
 
-certCmd.command('show')
+certCmd
+  .command('show')
   .description('Show detailed information for a certificate')
   .argument('<selector>', 'Selector in format <issuerCode>:<keyId> (e.g. 1080:8)')
   .action((selector: string) => {
@@ -110,7 +104,7 @@ certCmd.command('show')
       console.log(`Version Type:            ${key.versionType?.[0] || 'N/A'}`);
       console.log(`Barcode Version:         ${key.barcodeVersion?.[0] || 'N/A'}`);
       console.log(`Is Custom:               ${key.isCustom?.[0] === true ? 'Yes' : 'No'}`);
-      
+
       const allowed = key.allowedProductOwnerCodes;
       if (allowed && Array.isArray(allowed) && allowed.length > 0) {
         console.log(`Allowed Product Owners:`);
@@ -125,13 +119,12 @@ certCmd.command('show')
           }
         }
       }
-      
+
       console.log(`----------------------------------------`);
       console.log(chalk.bold('Public Key (PEM):'));
       const pubKey = String(key.publicKey?.[0] || '');
-      const formattedPem = `-----BEGIN CERTIFICATE-----\n` + 
-        (pubKey.replace(/(.{64})/g, '$1\n').trim()) + 
-        `\n-----END CERTIFICATE-----`;
+      const formattedPem =
+        `-----BEGIN CERTIFICATE-----\n` + pubKey.replace(/(.{64})/g, '$1\n').trim() + `\n-----END CERTIFICATE-----`;
       console.log(formattedPem);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error);
@@ -141,9 +134,7 @@ certCmd.command('show')
   });
 
 function printTable(headers: string[], rows: string[][]): void {
-  const widths = headers.map((h, i) =>
-    Math.max(h.length, ...rows.map((r) => (r[i] ? r[i].toString().length : 0)))
-  );
+  const widths = headers.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] ? r[i].toString().length : 0))));
 
   const headerLine = headers.map((h, i) => h.padEnd(widths[i])).join(' | ');
   console.log(chalk.bold(headerLine));
@@ -155,10 +146,7 @@ function printTable(headers: string[], rows: string[][]): void {
   }
 }
 
-
 function drawIntro(): void {
-  //  clear();
-
   const ascii_art = `
 ██╗   ██╗██╗ ██████╗     █████╗  ██╗ █████╗     ██████╗         ██╗███████╗
 ██║   ██║██║██╔════╝    ██╔══██╗███║██╔══██╗    ╚════██╗        ██║██╔════╝
@@ -166,15 +154,9 @@ function drawIntro(): void {
 ██║   ██║██║██║          ╚═══██║ ██║██╔══██╗     ╚═══██╗   ██   ██║╚════██║
 ╚██████╔╝██║╚██████╗     █████╔╝ ██║╚█████╔╝    ██████╔╝██╗╚█████╔╝███████║
  ╚═════╝ ╚═╝ ╚═════╝     ╚════╝  ╚═╝ ╚════╝     ╚═════╝ ╚═╝ ╚════╝ ╚══════╝
-                                                                           `
+                                                                           `;
 
-  console.log(
-    chalk.green(
-      ascii_art
-    ))
+  console.log(chalk.green(ascii_art));
 }
 
-// function err(string: string): void {
-//   console.error(chalk.red(`\n  ERROR: ${string}\n`));
-// }
 program.parse();

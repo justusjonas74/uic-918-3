@@ -1,7 +1,7 @@
-import { TicketDataContainer } from './barcode-data.js';
-import { DC_LISTE_TYPE, RCT2_BLOCK } from './block-types.js';
-import { UFLEXTicket } from './types/UFLEXTicket.js';
-import { interpretFieldResult } from './utils.js';
+import type { TicketDataContainer } from './barcode-data.js';
+import type { DC_LISTE_TYPE, RCT2_BLOCK } from './block-types.js';
+import type { UFLEXTicket } from './types/UFLEXTicket.js';
+import type { interpretFieldResult } from './utils.js';
 
 export type SupportedTypes =
   | Date

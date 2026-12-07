@@ -1,13 +1,7 @@
-import { describe, test, expect, beforeAll } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { getCertByID } from '../../src/get_certs.js';
-import { ensureTestCerts } from './helper.js';
-import { join } from 'path';
 
 describe('get_certs.js', () => {
-  const filePath = join(__dirname, '../../keys.json');
-  beforeAll(async () => {
-    await ensureTestCerts(filePath);
-  });
   describe('getCertByID', () => {
     test('should return a certificate if key is found', async () => {
       await expect(getCertByID(1080, '8')).resolves.toBeInstanceOf(Object);

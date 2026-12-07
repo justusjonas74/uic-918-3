@@ -1,5 +1,6 @@
-import { TicketContainerType } from '../TicketContainer.js';
+import type { TicketContainerType } from '../TicketContainer.js';
 import { parseUFLEX } from '../uflex.js';
+
 // import { RCT2_BLOCKS, STRING, STR_INT } from '../block-types.js';
 
 const TC_U_FLEX_03: TicketContainerType = {

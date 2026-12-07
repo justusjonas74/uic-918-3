@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "biome check ."
   },
   "dependencies": {
     "next": "16.5.0",
@@ -16,12 +16,9 @@
     "lucide-react": "^0.577.0"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.5.0",
     "typescript": "^5"
-  },
-  "packageManager": "pnpm@11.20.0"
+  }
 }

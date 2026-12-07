@@ -3,6 +3,7 @@
 This is the web-based user interface for the **[uic-918-3](file:///home/francis/github/uic-918-3/README.md)** library. It provides an intuitive, interactive, and visually striking **Neo-Brutalist** web application to parse ticket barcodes and verify their signatures.
 
 The application is built using **Next.js** (App Router), **React**, and **TypeScript**, with **Lucide React** for icons. It enables users to decode barcodes from train tickets conforming to the UIC 918.3 specification (such as Deutsche Bahn tickets) via two input methods:
+
 1. **Hexadecimal String**: Paste the raw hex-encoded payload of the ticket barcode.
 2. **Aztec Barcode Image**: Upload an image containing the barcode (PNG, JPG, or JPEG).
 
@@ -36,22 +37,29 @@ Inside this `/web` directory:
 ## Installation & Local Development
 
 ### 1. Prerequisites
+
 Ensure you have the following installed:
+
 - **Node.js** (v22 or later recommended)
 - **pnpm** (v11 or later)
 
 ### 2. Install Workspace Dependencies
+
 From the repository root directory, run:
+
 ```bash
 pnpm install
 ```
 
 ### 3. Running Development Mode
+
 To run the web app locally from the repository root:
+
 ```bash
 pnpm --filter web dev
 ```
 Or navigate directly to the `web` folder and start the dev script:
+
 ```bash
 cd web
 pnpm dev
@@ -77,5 +85,6 @@ The web application runs on port `3000` inside the container and is exposed at [
 Signature verification relies on keys found in `keys.json`.
 
 If you have custom public key certificates in PEM format:
+
 - Place them in the `certs` folder at the repository root.
 - The `Dockerfile` build step automatically runs the `uic918 certificate add` utility to merge certificates into `keys.json` during build time.

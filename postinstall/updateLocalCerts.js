@@ -1,49 +1,45 @@
-import { join } from 'path';
-import { writeFileSync, readFileSync, existsSync } from 'fs';
-import axios from 'axios';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as xml2js from 'xml2js';
 const parser = new xml2js.Parser();
-export const url = "https://railpublickey.uic.org/download.php";
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
+export const url = 'https://railpublickey.uic.org/download.php';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-export const filePath = join(__dirname, "../keys.json");
+export const filePath = join(__dirname, '../keys.json');
 export const updateLocalCerts = async (customFilePath) => {
     try {
         const updatedFilePath = customFilePath || filePath;
         console.log(`Load public keys from ${url} ...`);
-        const response = await axios.get(url);
-        if (response && response.status == 200) {
-            console.log(`Successfully loaded key file.`);
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch public keys: ${response.status} ${response.statusText}`);
         }
+        console.log('Successfully loaded key file.');
+        const xmlData = await response.text();
         let existingCustomKeys = [];
         try {
             if (existsSync(updatedFilePath)) {
                 const fileContent = readFileSync(updatedFilePath, 'utf8');
                 const existingJSON = JSON.parse(fileContent);
-                if (existingJSON && existingJSON.keys && Array.isArray(existingJSON.keys.key)) {
-                    existingCustomKeys = existingJSON.keys.key.filter((key) => key.isCustom && key.isCustom[0] === true);
+                if (existingJSON.keys && Array.isArray(existingJSON.keys.key)) {
+                    existingCustomKeys = existingJSON.keys.key.filter((key) => key.isCustom?.[0] === true);
                 }
             }
         }
         catch (e) {
-            console.log(`Could not read existing keys for merging:`, e);
+            console.log('Could not read existing keys for merging:', e);
         }
-        parser.parseString(response.data, function (err, result) {
-            if (!err) {
-                if (existingCustomKeys.length > 0 && result && result.keys && Array.isArray(result.keys.key)) {
-                    const downloadedPublicKeys = new Set(result.keys.key.map((key) => key.publicKey[0]));
-                    const uniqueCustomKeys = existingCustomKeys.filter((key) => !downloadedPublicKeys.has(key.publicKey[0]));
-                    result.keys.key = [...result.keys.key, ...uniqueCustomKeys];
-                }
-                writeFileSync(updatedFilePath, JSON.stringify(result));
-                console.log(`Loaded ${result.keys.key.length} public keys and saved under "${updatedFilePath}".`);
+        const result = (await parser.parseStringPromise(xmlData));
+        if (result.keys && Array.isArray(result.keys.key)) {
+            if (existingCustomKeys.length > 0) {
+                const downloadedPublicKeys = new Set(result.keys.key.map((key) => key.publicKey[0]));
+                const uniqueCustomKeys = existingCustomKeys.filter((key) => !downloadedPublicKeys.has(key.publicKey[0]));
+                result.keys.key = [...result.keys.key, ...uniqueCustomKeys];
             }
-            else {
-                console.log(err);
-            }
-        });
+            writeFileSync(updatedFilePath, JSON.stringify(result));
+            console.log(`Loaded ${result.keys.key.length} public keys and saved under "${updatedFilePath}".`);
+        }
     }
     catch (error) {
         console.log(error);

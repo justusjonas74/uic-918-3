@@ -64,7 +64,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
   font-family: inherit;
 }
 
@@ -97,7 +99,9 @@ body {
   outline: none;
   background-color: var(--bg-white);
   box-shadow: var(--shadow-flat);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 .brutal-input:focus {
@@ -164,10 +168,18 @@ body {
   font-size: 0.75rem;
 }
 
-.brutal-badge-yellow { background-color: var(--accent-yellow); }
-.brutal-badge-teal { background-color: var(--accent-teal); }
-.brutal-badge-pink { background-color: var(--accent-pink); }
-.brutal-badge-green { background-color: var(--accent-green); }
+.brutal-badge-yellow {
+  background-color: var(--accent-yellow);
+}
+.brutal-badge-teal {
+  background-color: var(--accent-teal);
+}
+.brutal-badge-pink {
+  background-color: var(--accent-pink);
+}
+.brutal-badge-green {
+  background-color: var(--accent-green);
+}
 
 .signature-status {
   padding: 1rem;

@@ -12,3 +12,4 @@ web
 docker-compose.yml
 pnpm-workspace.yaml
 keys.json
+biome.json

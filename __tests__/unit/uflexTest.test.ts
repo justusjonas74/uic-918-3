@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { parseUFLEX, __setUFlexModuleFactory } from '../../src/uflex.js';
+import { __setUFlexModuleFactory, parseUFLEX } from '../../src/uflex.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -81,7 +81,10 @@ function createMemory(): Memory {
   };
 }
 
-function createMockModule(payload: string, options?: ModuleOptions): {
+function createMockModule(
+  payload: string,
+  options?: ModuleOptions
+): {
   cwrap: (ident: string) => (() => number) | ((ptr: number) => void) | (() => number);
   lengthBytesUTF8: (value: string) => number;
   stringToUTF8: (value: string, ptr: number, max: number) => void;

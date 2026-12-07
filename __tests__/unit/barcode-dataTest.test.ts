@@ -1,15 +1,9 @@
-import { describe, beforeAll, test, expect } from 'vitest';
-import { dummyTicket, dummyTicket2, ensureTestCerts } from './helper.js';
-
-import interpretBarcode, * as barcodeData from '../../src/barcode-data.js';
+import { describe, expect, test } from 'vitest';
+import type * as barcodeData from '../../src/barcode-data.js';
+import interpretBarcode from '../../src/barcode-data.js';
 import { TicketSignatureVerficationStatus } from '../../src/check_signature.js';
+import { dummyTicket, dummyTicket2 } from './helper.js';
 
-import { join } from 'path';
-
-const filePath = join(__dirname, '../../keys.json');
-beforeAll(async () => {
-  await ensureTestCerts(filePath);
-});
 describe('barcode-data', () => {
   describe('barcode-data.interpret', () => {
     test('should return an object for ticket version 1', async () => {

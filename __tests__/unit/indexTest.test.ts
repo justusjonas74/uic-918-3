@@ -1,17 +1,9 @@
-import { beforeAll, describe, expect, test } from 'vitest';
-
 import fs from 'fs';
-import { readBarcode, interpretBarcode } from '../../src/index.js';
-import { TicketSignatureVerficationStatus } from '../../src/check_signature.js';
+import { describe, expect, test } from 'vitest';
 import { TicketDataContainer } from '../../src/barcode-data.js';
-import { ensureTestCerts } from './helper.js';
+import { TicketSignatureVerficationStatus } from '../../src/check_signature.js';
+import { interpretBarcode, readBarcode } from '../../src/index.js';
 
-import { join } from 'path';
-
-const filePath = join(__dirname, '../../keys.json');
-beforeAll(async () => {
-  await ensureTestCerts(filePath);
-});
 describe('index.js', () => {
   describe('index.readBarcode', () => {
     describe('...when inputis a local file', () => {

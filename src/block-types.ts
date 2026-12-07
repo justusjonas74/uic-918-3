@@ -1,12 +1,12 @@
-import { id_types, sBlockTypes, orgid, efm_produkt, tarifpunkt, EFM_Produkt } from './enums.js';
+import { type EFM_Produkt, efm_produkt, id_types, orgid, sBlockTypes, tarifpunkt } from './enums.js';
 
-import { FieldsType, InterpreterFunctionType } from './FieldsType.js';
+import type { FieldsType, InterpreterFunctionType } from './FieldsType.js';
 import {
+  type interpretFieldResult as InterpretFieldResult,
   interpretField,
-  interpretFieldResult as InterpretFieldResult,
   pad,
   parseContainers,
-  parsingFunction
+  type parsingFunction
 } from './utils.js';
 
 // ################

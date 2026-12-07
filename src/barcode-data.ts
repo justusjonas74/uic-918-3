@@ -1,9 +1,8 @@
 import { unzipSync } from 'zlib';
-
-import TicketContainer, { TicketContainerType } from './TicketContainer.js';
-import { interpretField, interpretFieldResult, parseContainers, parsingFunction } from './utils.js';
-import { SupportedTypes } from './FieldsType.js';
-import { verifyTicket, TicketSignatureVerficationStatus } from './check_signature.js';
+import { TicketSignatureVerficationStatus, verifyTicket } from './check_signature.js';
+import type { SupportedTypes } from './FieldsType.js';
+import TicketContainer, { type TicketContainerType } from './TicketContainer.js';
+import { interpretField, type interpretFieldResult, parseContainers, type parsingFunction } from './utils.js';
 
 // Get raw data and uncompress the TicketData
 function getVersion(data: Buffer): number {
@@ -117,14 +116,14 @@ async function parseBarcodeData(data: Buffer, verifySignature: boolean = false):
   const ticketDataRaw = getTicketDataRaw(data, version);
   const ticketDataUncompressed = getTicketDataUncompressed(ticketDataRaw);
   const ticketContainers = parseContainers(ticketDataUncompressed, interpretTicketContainer);
-  
+
   // Initialize all TicketDataContainer instances
   for (const container of ticketContainers) {
     if (container instanceof TicketDataContainer) {
       await container.initialize();
     }
   }
-  
+
   const ticket: ParsedUIC918Barcode = {
     version,
     header: getHeader(data),
