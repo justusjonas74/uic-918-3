@@ -12,6 +12,9 @@ interface TestKey {
   id: string[];
   isCustom: boolean[];
   issuerName: string[];
+  signatureAlgorithm: string[];
+  startDate: string[];
+  endDate: string[];
 }
 
 describe('addCertificate', () => {
@@ -58,6 +61,9 @@ describe('addCertificate', () => {
     expect(key.id[0]).toBe('201'); // trimmed leading zeros from 00201
     expect(key.isCustom[0]).toBe(true);
     expect(key.issuerName[0]).toBe('DBVertriebGmBH'); // O from DN
+    expect(key.signatureAlgorithm[0]).toBe('SHA256withDSA');
+    expect(key.startDate[0]).toBe('2022-04-29');
+    expect(key.endDate[0]).toBe('2027-04-28');
   });
 
   test('should throw an error when adding a duplicate certificate', () => {
@@ -97,9 +103,17 @@ describe('addCertificate', () => {
     const k3634 = (keysData.keys.key as TestKey[]).find((k) => k.issuerCode[0] === '3634');
     expect(k3634).toBeDefined();
     expect(k3634!.id[0]).toBe('DTV01');
+    expect(k3634!.signatureAlgorithm[0]).toBe('SHA256withRSA');
+    expect(k3634!.startDate[0]).toBe('2026-07-06');
+    expect(k3634!.endDate[0]).toBe('2029-07-05');
 
     // Try adding duplicate as Buffer -> should throw
     expect(() => addCertificate(dtv01Buffer, tempKeysPath)).toThrow(/already exists/);
+  });
+
+  test('should throw an error for invalid PEM content', () => {
+    const invalidPem = '-----BEGIN CERTIFICATE-----\nINVALIDDATA\n-----END CERTIFICATE-----';
+    expect(() => addCertificate(invalidPem, tempKeysPath)).toThrow(/Invalid certificate: failed to parse PEM/);
   });
 
   test("should throw error when raw PEM doesn't contain embedded RICS/KeyId", () => {

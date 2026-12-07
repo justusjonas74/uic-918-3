@@ -14,9 +14,6 @@ importers:
       commander:
         specifier: ^14.0.3
         version: 14.0.3
-      jsrsasign:
-        specifier: ^11.1.3
-        version: 11.1.5
       treeify:
         specifier: ^1.1.0
         version: 1.1.0
@@ -33,9 +30,6 @@ importers:
       '@types/emscripten':
         specifier: ^1.41.5
         version: 1.41.6
-      '@types/jsrsasign':
-        specifier: ^10.5.15
-        version: 10.5.15
       '@types/node':
         specifier: ^24.13.3
         version: 24.19.2
@@ -850,9 +844,6 @@ packages:
   '@types/estree@1.0.9':
     resolution: {integrity: sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==}
 
-  '@types/jsrsasign@10.5.15':
-    resolution: {integrity: sha512-3stUTaSRtN09PPzVWR6aySD9gNnuymz+WviNHoTb85dKu+BjaV4uBbWWGykBBJkfwPtcNZVfTn2lbX00U+yhpQ==}
-
   '@types/node@24.19.2':
     resolution: {integrity: sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==}
 
@@ -1036,10 +1027,6 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
-
-  jsrsasign@11.1.5:
-    resolution: {integrity: sha512-i6mAjey0/4UQmlOaNS2vROl8EkWV8Ei436reJAby2OPQ3lF6uXSs1VYpnM8hndmmCMFIzNc04Uw2GF+0JVLFbg==}
-    deprecated: This package is no longer maintained.
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
@@ -1874,8 +1861,6 @@ snapshots:
 
   '@types/estree@1.0.9': {}
 
-  '@types/jsrsasign@10.5.15': {}
-
   '@types/node@24.19.2':
     dependencies:
       undici-types: 7.24.6
@@ -2072,8 +2057,6 @@ snapshots:
 
   json5@2.2.3:
     optional: true
-
-  jsrsasign@11.1.5: {}
 
   lru-cache@5.1.1:
     dependencies:

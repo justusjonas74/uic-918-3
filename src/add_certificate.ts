@@ -1,51 +1,107 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
-import rs from 'jsrsasign';
-import { basename, dirname, join, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { X509Certificate } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const keysJsonPath = join(__dirname, '../keys.json');
 
-function getSubjectAttribute(x509: any, typeName: string): string | undefined {
-  const subject = x509.getSubject();
-  if (subject && Array.isArray(subject.array)) {
-    for (const rdn of subject.array) {
-      if (Array.isArray(rdn)) {
-        for (const attr of rdn) {
-          if (attr && attr.type === typeName) {
-            return attr.value;
-          }
-        }
-      }
-    }
-  }
-  return undefined;
+const OID_TO_SIG_ALG: Record<string, string> = {
+  '1.2.840.10040.4.3': 'SHA1withDSA',
+  '2.16.840.1.101.3.4.3.1': 'SHA224withDSA',
+  '2.16.840.1.101.3.4.3.2': 'SHA256withDSA',
+  '1.2.840.10045.4.1': 'SHA1withECDSA',
+  '1.2.840.10045.4.3.1': 'SHA224withECDSA',
+  '1.2.840.10045.4.3.2': 'SHA256withECDSA',
+  '1.2.840.10045.4.3.3': 'SHA384withECDSA',
+  '1.2.840.10045.4.3.4': 'SHA512withECDSA',
+  '1.2.840.113549.1.1.5': 'SHA1withRSA',
+  '1.2.840.113549.1.1.14': 'SHA224withRSA',
+  '1.2.840.113549.1.1.11': 'SHA256withRSA',
+  '1.2.840.113549.1.1.12': 'SHA384withRSA',
+  '1.2.840.113549.1.1.13': 'SHA512withRSA'
+};
+
+interface SubjectAttribute {
+  type: string;
+  value: string;
 }
 
-function parseASN1Date(timeStr: string): string {
-  let year = '';
-  let month = '';
-  let day = '';
-  if (timeStr.length >= 10) {
-    if (timeStr.length === 11 || timeStr.length === 13 || timeStr.endsWith('Z')) {
-      const isGeneralized = timeStr.length >= 14;
-      if (isGeneralized) {
-        year = timeStr.slice(0, 4);
-        month = timeStr.slice(4, 6);
-        day = timeStr.slice(6, 8);
-      } else {
-        const yy = parseInt(timeStr.slice(0, 2), 10);
-        year = (yy < 50 ? '20' : '19') + timeStr.slice(0, 2);
-        month = timeStr.slice(2, 4);
-        day = timeStr.slice(4, 6);
-      }
+interface DerElement {
+  tag: number;
+  valueStart: number;
+  valueEnd: number;
+  nextOffset: number;
+}
+
+function readDerElement(buf: Buffer, offset: number): DerElement {
+  const tag = buf[offset];
+  let len = buf[offset + 1];
+  let headerLen = 2;
+  if (len & 0x80) {
+    const numBytes = len & 0x7f;
+    len = 0;
+    for (let i = 0; i < numBytes; i++) {
+      len = (len << 8) | buf[offset + 2 + i];
+    }
+    headerLen = 2 + numBytes;
+  }
+  const valueStart = offset + headerLen;
+  const valueEnd = valueStart + len;
+  return { tag, valueStart, valueEnd, nextOffset: valueEnd };
+}
+
+function decodeOid(buf: Buffer): string {
+  if (buf.length === 0) return '';
+  const parts = [Math.floor(buf[0] / 40), buf[0] % 40];
+  let val = 0;
+  for (let i = 1; i < buf.length; i++) {
+    val = (val << 7) | (buf[i] & 0x7f);
+    if ((buf[i] & 0x80) === 0) {
+      parts.push(val);
+      val = 0;
     }
   }
-  if (year && month && day) {
-    return `${year}-${month}-${day}`;
+  return parts.join('.');
+}
+
+/**
+ * Reads the certificate's outer signatureAlgorithm OID from its DER encoding.
+ */
+function getSignatureAlgorithmFromDer(raw: Buffer): string {
+  const outer = readDerElement(raw, 0);
+  const tbs = readDerElement(raw, outer.valueStart);
+  const sigAlgSeq = readDerElement(raw, tbs.nextOffset);
+  const oidEl = readDerElement(raw, sigAlgSeq.valueStart);
+  if (oidEl.tag !== 0x06) {
+    return '';
   }
-  return '';
+  const oid = decodeOid(raw.subarray(oidEl.valueStart, oidEl.valueEnd));
+  return OID_TO_SIG_ALG[oid] || oid;
+}
+
+function parseSubjectAttributes(subject: string): SubjectAttribute[] {
+  const attrs: SubjectAttribute[] = [];
+  for (const line of subject.split('\n')) {
+    const eqIndex = line.indexOf('=');
+    if (eqIndex >= 0) {
+      attrs.push({
+        type: line.slice(0, eqIndex),
+        value: line.slice(eqIndex + 1)
+      });
+    }
+  }
+  return attrs;
+}
+
+function getSubjectAttribute(attrs: SubjectAttribute[], typeName: string): string | undefined {
+  return attrs.find((attr) => attr.type === typeName)?.value;
+}
+
+function formatCertDate(dateStr: string): string {
+  const d = new Date(dateStr);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
 
 export function addCertificate(input: string | Buffer | Array<string | Buffer>, customKeysPath?: string): number {
@@ -112,9 +168,9 @@ export function addCertificate(input: string | Buffer | Array<string | Buffer>, 
         throw new Error('Invalid certificate: missing PEM headers');
       }
 
-      const x = new rs.X509();
+      let cert: X509Certificate;
       try {
-        x.readCertPEM(pemStr);
+        cert = new X509Certificate(pemStr);
       } catch (e: any) {
         throw new Error(`Invalid certificate: failed to parse PEM. ${e.message}`);
       }
@@ -127,24 +183,15 @@ export function addCertificate(input: string | Buffer | Array<string | Buffer>, 
       let rics: string | undefined;
       let keyId: string | undefined;
 
-      const subject = x.getSubject();
-      if (subject && Array.isArray(subject.array)) {
-        for (const rdn of subject.array) {
-          if (Array.isArray(rdn)) {
-            for (const attr of rdn) {
-              if (attr && attr.value) {
-                const valStr = String(attr.value);
-                const ricsMatch = valStr.match(/RICS:(\d+)/i);
-                if (ricsMatch) {
-                  rics = ricsMatch[1];
-                }
-                const keyIdMatch = valStr.match(/KeyId:([A-Za-z0-9]+)/i);
-                if (keyIdMatch) {
-                  keyId = keyIdMatch[1];
-                }
-              }
-            }
-          }
+      const subjectAttrs = parseSubjectAttributes(cert.subject);
+      for (const attr of subjectAttrs) {
+        const ricsMatch = attr.value.match(/RICS:(\d+)/i);
+        if (ricsMatch) {
+          rics = ricsMatch[1];
+        }
+        const keyIdMatch = attr.value.match(/KeyId:([A-Za-z0-9]+)/i);
+        if (keyIdMatch) {
+          keyId = keyIdMatch[1];
         }
       }
 
@@ -189,14 +236,14 @@ export function addCertificate(input: string | Buffer | Array<string | Buffer>, 
         throw new Error(`Certificate with RICS ${finalRics} and Key ID ${finalKeyId} already exists in keys.json.`);
       }
 
-      const startDate = parseASN1Date(x.getNotBefore());
-      const endDate = parseASN1Date(x.getNotAfter());
+      const startDate = formatCertDate(cert.validFrom);
+      const endDate = formatCertDate(cert.validTo);
 
-      const o = getSubjectAttribute(x, 'O');
-      const cn = getSubjectAttribute(x, 'CN');
+      const o = getSubjectAttribute(subjectAttrs, 'O');
+      const cn = getSubjectAttribute(subjectAttrs, 'CN');
       const issuerName = o || cn || 'Custom Issuer';
 
-      const sigAlg = x.getSignatureAlgorithmField();
+      const sigAlg = getSignatureAlgorithmFromDer(cert.raw);
 
       const newKey = {
         issuerName: [issuerName],
@@ -232,7 +279,7 @@ export function addCertificate(input: string | Buffer | Array<string | Buffer>, 
   if (errors.length > 0) {
     const errorDetails = errors.map((err) => `${err.file ? `[${basename(err.file)}] ` : ''}${err.message}`).join('\n');
     const err = new Error(`Some certificates could not be imported:\n${errorDetails}`);
-    (err as any).addedCount = addedKeys.length;
+    (err as Error & { addedCount?: number }).addedCount = addedKeys.length;
     throw err;
   }
 

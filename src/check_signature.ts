@@ -1,4 +1,4 @@
-import rs from 'jsrsasign';
+import { createPublicKey, type KeyObject, verify, X509Certificate } from 'node:crypto';
 import type { BarcodeHeader, ParsedUIC918Barcode } from './barcode-data.js';
 import { getCertByID, type Key } from './get_certs.js';
 
@@ -40,9 +40,44 @@ export function mapSignatureAlgorithm(alg: string): string {
   return 'SHA1withDSA';
 }
 
+/**
+ * Extracts the Node.js crypto hash digest name from a mapped Java-style signature algorithm.
+ */
+export function getHashAlgorithm(mappedAlg: string): string {
+  const upper = mappedAlg.toUpperCase();
+  if (upper.startsWith('SHA224')) return 'sha224';
+  if (upper.startsWith('SHA256')) return 'sha256';
+  if (upper.startsWith('SHA384')) return 'sha384';
+  if (upper.startsWith('SHA512')) return 'sha512';
+  return 'sha1';
+}
+
+/**
+ * Normalizes a UIC-918.3 signature into valid ASN.1 DER without trailing zero padding.
+ */
 export function ensureDerSignature(sigHex: string): string {
-  // If it already starts with '30' (ASN.1 DER Sequence), it is already DER encoded.
   if (sigHex.startsWith('30')) {
+    // Trim trailing 0x00 padding from fixed-length (50/64 byte) UIC barcode signature fields.
+    const buf = Buffer.from(sigHex, 'hex');
+    if (buf.length >= 2) {
+      const lenByte = buf[1];
+      let contentLen = lenByte;
+      let headerLen = 2;
+      if (lenByte & 0x80) {
+        const numLenBytes = lenByte & 0x7f;
+        if (numLenBytes > 0 && buf.length >= 2 + numLenBytes) {
+          contentLen = 0;
+          for (let i = 0; i < numLenBytes; i++) {
+            contentLen = (contentLen << 8) | buf[2 + i];
+          }
+          headerLen = 2 + numLenBytes;
+        }
+      }
+      const derTotalLen = headerLen + contentLen;
+      if (derTotalLen > 0 && derTotalLen <= buf.length) {
+        return buf.subarray(0, derTotalLen).toString('hex');
+      }
+    }
     return sigHex;
   }
 
@@ -71,16 +106,30 @@ export function ensureDerSignature(sigHex: string): string {
   return derBuffer.toString('hex');
 }
 
-function checkSignature(
-  certPEM: rs.RSAKey | rs.KJUR.crypto.DSA | rs.KJUR.crypto.ECDSA,
-  signature: string,
-  message: string,
-  algorithm: string
+/**
+ * Extracts a KeyObject from a base64-encoded X.509 certificate or SPKI public key.
+ */
+export function extractPublicKey(base64Key: string): KeyObject {
+  const cleanKey = base64Key.replace(/\s+/g, '');
+  try {
+    const certPem = `-----BEGIN CERTIFICATE-----\n${cleanKey}\n-----END CERTIFICATE-----\n`;
+    return new X509Certificate(certPem).publicKey;
+  } catch {
+    const spkiPem = `-----BEGIN PUBLIC KEY-----\n${cleanKey}\n-----END PUBLIC KEY-----\n`;
+    return createPublicKey(spkiPem);
+  }
+}
+
+/**
+ * Verifies a signature against a raw ticket payload using Node's native crypto.
+ */
+export function verifySignature(
+  publicKey: KeyObject,
+  signature: Buffer,
+  message: Buffer,
+  hashAlgorithm: string
 ): boolean {
-  const sig = new rs.KJUR.crypto.Signature({ alg: algorithm });
-  sig.init(certPEM);
-  sig.updateHex(message);
-  return sig.verify(signature);
+  return verify(hashAlgorithm, message, publicKey, signature);
 }
 
 async function getCertByHeader(header: BarcodeHeader): Promise<Key | undefined> {
@@ -103,20 +152,21 @@ export const verifyTicket = async (ticket: ParsedUIC918Barcode): Promise<TicketS
     return TicketSignatureVerficationStatus.NOPUBLICKEY;
   }
 
-  const modifiedCert = '-----BEGIN CERTIFICATE-----\n' + cert.publicKey + '\n-----END CERTIFICATE-----\n';
-  const publicKey = rs.KEYUTIL.getKey(modifiedCert);
+  const rawKey = Array.isArray(cert.publicKey) ? cert.publicKey[0] : String(cert.publicKey);
+  const publicKey = extractPublicKey(rawKey);
 
   const alg =
     cert.signatureAlgorithm && cert.signatureAlgorithm.length > 0
       ? mapSignatureAlgorithm(cert.signatureAlgorithm[0])
       : 'SHA1withDSA';
+  const hashAlg = getHashAlgorithm(alg);
 
-  const isSignatureValid = checkSignature(
-    publicKey,
-    ensureDerSignature(ticket.signature.toString('hex')),
-    ticket.ticketDataRaw.toString('hex'),
-    alg
-  );
+  const signatureBuffer =
+    publicKey.asymmetricKeyType === 'rsa'
+      ? ticket.signature
+      : Buffer.from(ensureDerSignature(ticket.signature.toString('hex')), 'hex');
+
+  const isSignatureValid = verifySignature(publicKey, signatureBuffer, ticket.ticketDataRaw, hashAlg);
 
   return isSignatureValid ? TicketSignatureVerficationStatus.VALID : TicketSignatureVerficationStatus.INVALID;
 };
