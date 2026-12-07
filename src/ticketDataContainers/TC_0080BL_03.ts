@@ -12,7 +12,6 @@ const TC_0080BL_03: TicketContainerType = {
     },
     {
       name: 'blocks',
-      length: null,
       interpreterFn: auftraegeSBlocksV3
     }
   ]
