@@ -7,3 +7,8 @@ coverage
 node_modules
 __tests__
 native
+certs
+web
+docker-compose.yml
+pnpm-workspace.yaml
+keys.json
