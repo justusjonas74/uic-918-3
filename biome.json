@@ -14,7 +14,8 @@
       "!**/wasm",
       "!**/native",
       "!**/web/.next",
-      "!**/certs"
+      "!**/certs",
+      "!**/emscripten-cache-*"
     ]
   },
   "formatter": {
