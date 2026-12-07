@@ -39,6 +39,13 @@ uic918 image path/to/your/file.png
 # To check the signature included in the ticket barcode:
 uic918 image --verifySignature path/to/your/file.png
 
+# Parse raw hex-encoded barcode data (with or without 0x prefix):
+uic918 hexdata 2355543031...
+uic918 hexdata --verifySignature 0x2355543031...
+
+# Or pipe raw hex data via stdin:
+echo "2355543031..." | uic918 hexdata -
+
 # Import one or more custom certificates (PEM format) into keys.json:
 uic918 certificate add foo.pem
 uic918 certificate add /home/foo/foo.pem
@@ -65,6 +72,21 @@ const image_as_buffer = fs.readFileSync('/path/to/your/file.png');
 readBarcode('foo.png')
   .then((ticket) => console.log(ticket))
   .catch((error) => console.error(error));
+```
+
+### Reading Raw Hex Data or Buffers
+
+If you already have the raw barcode payload as a hex string or binary `Buffer`/`Uint8Array` (without scanning an image), use `readHexBarcode`:
+
+```javascript
+import { readHexBarcode } from 'uic-918-3';
+
+// Hex string (with or without 0x prefix, optional whitespace/colon/dash separators):
+const ticketFromHex = await readHexBarcode('0x2355543031...', { verifySignature: true });
+
+// Or a Buffer / Uint8Array:
+const hexBuffer = Buffer.from('2355543031...', 'hex');
+const ticketFromBuffer = await readHexBarcode(hexBuffer, { verifySignature: true });
 ```
 
 ### Importing Custom Certificates

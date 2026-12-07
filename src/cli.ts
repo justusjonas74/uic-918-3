@@ -1,22 +1,42 @@
 #!/usr/bin/env node
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import chalk from 'chalk';
 import { Command } from 'commander';
+import { addCertificate, listCertificates, showCertificate } from './add_certificate.js';
+import interpretBarcode, { interpretHexBarcode } from './cli-logic.js';
 
 const program = new Command();
-
-import chalk from 'chalk';
-// Get the version from package.json
-import { readFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
-import { addCertificate, listCertificates, showCertificate } from './add_certificate.js';
-import interpretBarcode from './cli-logic.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const data = JSON.parse(readFileSync(join(__dirname, './../package.json'), 'utf8'));
 const { version } = data;
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function resolveHexCliInput(hexArg?: string): Promise<string> {
+  if (hexArg && hexArg !== '-') {
+    return hexArg;
+  }
+  if (hexArg === '-' || !process.stdin.isTTY) {
+    const stdinData = (await readStdin()).trim();
+    if (!stdinData) {
+      throw new Error('No hex data received from stdin.');
+    }
+    return stdinData;
+  }
+  throw new Error('Missing hex data. Provide a hex string argument, pass "-", or pipe data via stdin.');
+}
 
 program.name('uic918').version(version).description('CLI Parser for UIC-918.3 barcodes');
 
@@ -25,11 +45,28 @@ program
   .description('Parse an image file (png, jpeg, ...)')
   .argument('<pathToFile>', 'path of image file(s) to parse')
   .option('-s, --verifySignature', 'verify the barcode signature')
-  .action((pathToFile, options) => {
+  .action(async (pathToFile: string, options: { verifySignature?: boolean }) => {
     drawIntro();
-    const verifySignature = options.verifySignature;
-    const opts = verifySignature ? { verifySignature: true } : {};
-    interpretBarcode(pathToFile, opts);
+    const opts = options.verifySignature ? { verifySignature: true } : {};
+    await interpretBarcode(pathToFile, opts);
+  });
+
+program
+  .command('hexdata')
+  .description('Parse raw hex-encoded UIC-918.3 barcode data (or pass "-" / pipe via stdin)')
+  .argument('[hex]', 'hex string (with or without 0x prefix), or "-" to read from stdin')
+  .option('-s, --verifySignature', 'verify the barcode signature')
+  .action(async (hex: string | undefined, options: { verifySignature?: boolean }) => {
+    drawIntro();
+    try {
+      const rawHex = await resolveHexCliInput(hex);
+      const opts = options.verifySignature ? { verifySignature: true } : {};
+      await interpretHexBarcode(rawHex, opts);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      console.error(chalk.red(msg));
+      process.exitCode = 1;
+    }
   });
 
 const certCmd = program.command('certificate').description('Certificate management');

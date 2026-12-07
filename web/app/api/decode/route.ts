@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { interpretBarcode, readBarcode } from 'uic-918-3';
+import { parseHexInput, readBarcode, readHexBarcode } from 'uic-918-3';
 
 // Recursive helper to sanitize binary Buffers and serialize container properties
 function serializeBuffers(obj: any): any {
@@ -50,19 +50,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing input data' }, { status: 400 });
     }
 
+    if (type === 'hex') {
+      try {
+        parseHexInput(data);
+      } catch (hexError: any) {
+        return NextResponse.json({ error: hexError.message || 'Invalid Hex string provided' }, { status: 400 });
+      }
+    } else if (type !== 'image') {
+      return NextResponse.json({ error: 'Invalid decoding type. Must be "hex" or "image".' }, { status: 400 });
+    }
+
     let decodedResult: any;
 
     try {
       if (type === 'hex') {
-        // Remove any whitespace, newlines, or colon delimiters from hex string
-        const cleanHex = data.replace(/[\s:-]/g, '');
-        const buffer = Buffer.from(cleanHex, 'hex');
-        if (buffer.length === 0) {
-          return NextResponse.json({ error: 'Invalid Hex string provided' }, { status: 400 });
-        }
-        // Call direct interpretation function of the library
-        decodedResult = await interpretBarcode(buffer, true);
-      } else if (type === 'image') {
+        decodedResult = await readHexBarcode(data, { verifySignature: true });
+      } else {
         // Handle base64 image data URL (e.g. data:image/png;base64,iVBOR...) or raw base64
         let base64String = data;
         if (data.includes('base64,')) {
@@ -74,32 +77,24 @@ export async function POST(request: NextRequest) {
         }
         // Call readBarcode which scans the image for barcode and interprets it
         decodedResult = await readBarcode(buffer, { verifySignature: true });
-      } else {
-        return NextResponse.json({ error: 'Invalid decoding type. Must be "hex" or "image".' }, { status: 400 });
       }
     } catch (verifError: any) {
       console.warn('Signature verification threw an error, falling back to simple decoding:', verifError.message);
 
-      try {
-        if (type === 'hex') {
-          const cleanHex = data.replace(/[\s:-]/g, '');
-          const buffer = Buffer.from(cleanHex, 'hex');
-          decodedResult = await interpretBarcode(buffer, false);
-        } else {
-          let base64String = data;
-          if (data.includes('base64,')) {
-            base64String = data.split('base64,')[1];
-          }
-          const buffer = Buffer.from(base64String, 'base64');
-          decodedResult = await readBarcode(buffer, { verifySignature: false });
+      if (type === 'hex') {
+        decodedResult = await readHexBarcode(data, { verifySignature: false });
+      } else {
+        let base64String = data;
+        if (data.includes('base64,')) {
+          base64String = data.split('base64,')[1];
         }
-
-        // Mark signature as failed due to error
-        decodedResult.validityOfSignature = `Error verifying signature: ${verifError.message}` as any;
-        decodedResult.isSignatureValid = false;
-      } catch (decodeError: any) {
-        throw decodeError;
+        const buffer = Buffer.from(base64String, 'base64');
+        decodedResult = await readBarcode(buffer, { verifySignature: false });
       }
+
+      // Mark signature as failed due to error
+      decodedResult.validityOfSignature = `Error verifying signature: ${verifError.message}` as any;
+      decodedResult.isSignatureValid = false;
     }
 
     const cleanResponse = serializeBuffers(decodedResult);
